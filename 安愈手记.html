@@ -1,0 +1,3087 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>安愈手记 - 您身边温暖的健康守护者</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; }
+        .container { max-width: 420px; margin: 0 auto; background: #fff; min-height: 100vh; box-shadow: 0 0 20px rgba(0,0,0,0.1); }
+        .header { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); color: white; padding: 20px; text-align: center; }
+        .header h1 { font-size: 24px; font-weight: 600; margin-bottom: 5px; }
+        .header p { font-size: 14px; opacity: 0.9; }
+        .nav { display: flex; background: #f8f9fa; padding: 10px; border-bottom: 1px solid #eee; }
+        .nav-item { flex: 1; text-align: center; padding: 10px; border-radius: 8px; cursor: pointer; transition: all 0.3s; }
+        .nav-item.active { background: #11998e; color: white; }
+        .nav-item span { font-size: 12px; }
+        .page { padding: 15px; display: none; }
+        .page.active { display: block; }
+        .card { background: #fff; border-radius: 12px; padding: 15px; margin-bottom: 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .card-title { font-size: 16px; font-weight: 600; color: #333; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+        .btn { display: block; width: 100%; padding: 12px; border: none; border-radius: 8px; font-size: 15px; font-weight: 500; cursor: pointer; transition: all 0.3s; margin-bottom: 10px; }
+        .btn-primary { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); color: white; }
+        .btn-secondary { background: #f0f0f0; color: #333; }
+        .btn-small { padding: 8px 16px; font-size: 13px; display: inline-block; }
+        .symptom-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+        .symptom-item { padding: 12px 8px; background: #f8f9fa; border-radius: 8px; text-align: center; cursor: pointer; transition: all 0.3s; }
+        .symptom-item:hover { background: #e8f5e9; }
+        .symptom-item span { font-size: 12px; color: #555; }
+        .chat-area { height: 400px; overflow-y: auto; padding: 10px; background: #f8f9fa; border-radius: 8px; margin-bottom: 15px; }
+        .chat-message { margin-bottom: 15px; }
+        .chat-message.user { text-align: right; }
+        .chat-message.bot { text-align: left; }
+        .chat-bubble { display: inline-block; max-width: 85%; padding: 12px 16px; border-radius: 20px; font-size: 14px; line-height: 1.5; }
+        .user .chat-bubble { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); color: white; border-radius: 20px 4px 20px 20px; }
+        .bot .chat-bubble { background: #fff; color: #333; border-radius: 4px 20px 20px 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .input-area { display: flex; gap: 10px; }
+        .input-area input { flex: 1; padding: 12px 15px; border: 2px solid #eee; border-radius: 25px; font-size: 14px; outline: none; transition: all 0.3s; }
+        .input-area input:focus { border-color: #11998e; }
+        .input-area button { padding: 12px 20px; background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); color: white; border: none; border-radius: 25px; cursor: pointer; }
+        .drug-list { display: flex; flex-direction: column; gap: 10px; }
+        .drug-item { padding: 12px; background: #fff; border-radius: 8px; border-left: 4px solid #11998e; }
+        .drug-name { font-weight: 600; color: #333; }
+        .drug-desc { font-size: 12px; color: #666; margin-top: 4px; }
+        .hospital-list { display: flex; flex-direction: column; gap: 10px; }
+        .hospital-item { padding: 12px; background: #fff; border-radius: 8px; }
+        .hospital-name { font-weight: 600; color: #333; }
+        .hospital-info { font-size: 12px; color: #666; margin-top: 4px; }
+        .weather-card { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 12px; padding: 20px; text-align: center; }
+        .weather-icon { font-size: 48px; margin-bottom: 10px; }
+        .weather-temp { font-size: 32px; font-weight: 600; }
+        .weather-desc { font-size: 14px; opacity: 0.9; }
+        .disease-alert { background: #fff3e0; border-left: 4px solid #ff9800; padding: 12px; border-radius: 0 8px 8px 0; margin-top: 10px; }
+        .disease-alert-title { font-weight: 600; color: #e65100; font-size: 14px; }
+        .disease-alert-list { font-size: 12px; color: #555; margin-top: 5px; }
+        .quiz-item { margin-bottom: 15px; }
+        .quiz-item p { font-size: 14px; color: #333; margin-bottom: 10px; }
+        .quiz-options { display: flex; flex-direction: column; gap: 8px; }
+        .quiz-option { padding: 10px 15px; background: #f8f9fa; border-radius: 8px; cursor: pointer; border: 2px solid transparent; transition: all 0.3s; }
+        .quiz-option:hover { border-color: #11998e; }
+        .quiz-option.selected { border-color: #11998e; background: #e8f5e9; }
+        .result-card { background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%); border-radius: 12px; padding: 20px; text-align: center; }
+        .result-title { font-size: 18px; font-weight: 600; color: #2e7d32; margin-bottom: 10px; }
+        .result-score { font-size: 24px; font-weight: 700; color: #1b5e20; }
+        .result-desc { font-size: 14px; color: #555; margin-top: 10px; }
+        .article-list { display: flex; flex-direction: column; gap: 10px; }
+        .article-item { padding: 15px; background: #fff; border-radius: 8px; cursor: pointer; }
+        .article-title { font-weight: 600; color: #333; font-size: 15px; }
+        .article-preview { font-size: 12px; color: #666; margin-top: 5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .article-detail { line-height: 1.8; color: #444; font-size: 14px; }
+        .article-detail h3 { color: #333; margin: 15px 0 10px; font-size: 16px; }
+        .article-detail p { margin-bottom: 10px; }
+        .feedback-form { display: flex; flex-direction: column; gap: 15px; }
+        .feedback-form input, .feedback-form textarea { width: 100%; padding: 12px; border: 2px solid #eee; border-radius: 8px; font-size: 14px; outline: none; }
+        .feedback-form input:focus, .feedback-form textarea:focus { border-color: #11998e; }
+        .feedback-form textarea { height: 120px; resize: none; }
+        .history-list { display: flex; flex-direction: column; gap: 10px; }
+        .history-item { padding: 12px; background: #fff; border-radius: 8px; cursor: pointer; }
+        .history-time { font-size: 12px; color: #999; }
+        .history-content { font-size: 14px; color: #333; margin-top: 4px; }
+        .greeting-text { text-align: center; padding: 20px; background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%); border-radius: 12px; margin-bottom: 15px; }
+        .greeting-text h2 { font-size: 18px; color: #e65100; margin-bottom: 10px; }
+        .greeting-text p { font-size: 14px; color: #555; line-height: 1.6; }
+        .divider { height: 1px; background: #eee; margin: 15px 0; }
+        .hotline-box { background: #fff3e0; border-radius: 8px; padding: 15px; text-align: center; }
+        .hotline-title { font-size: 14px; color: #e65100; font-weight: 600; }
+        .hotline-number { font-size: 24px; font-weight: 700; color: #d84315; margin-top: 5px; }
+        .empty-state { text-align: center; padding: 40px 20px; color: #999; }
+        .empty-state-icon { font-size: 48px; margin-bottom: 10px; }
+        .empty-state-text { font-size: 14px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💝 安愈手记</h1>
+            <p>您身边温暖的健康守护者</p>
+        </div>
+        
+        <div class="nav">
+            <div class="nav-item active" data-page="home"><span>🏠</span></div>
+            <div class="nav-item" data-page="chat"><span>💬</span></div>
+            <div class="nav-item" data-page="drugs"><span>💊</span></div>
+            <div class="nav-item" data-page="more"><span>📋</span></div>
+        </div>
+        
+        <div id="home" class="page active">
+            <div class="greeting-text" id="greeting">
+                <h2>您好！</h2>
+                <p>今天天气不错，记得照顾好自己哦～</p>
+            </div>
+            
+            <div class="card">
+                <div class="card-title">🌤️ 今日天气健康提示</div>
+                <div class="weather-card">
+                    <div class="weather-icon">☀️</div>
+                    <div class="weather-temp">26°C</div>
+                    <div class="weather-desc">晴 | 湿度 65% | 微风</div>
+                    <div class="disease-alert">
+                        <div class="disease-alert-title">⚠️ 今日健康提醒</div>
+                        <div class="disease-alert-list">天气炎热，注意防暑降温，多喝水</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-title">🤒 常见症状</div>
+                <div class="symptom-grid" id="symptoms">
+                    <div class="symptom-item" data-symptom="头痛"><span>头痛</span></div>
+                    <div class="symptom-item" data-symptom="发热"><span>发热</span></div>
+                    <div class="symptom-item" data-symptom="咳嗽"><span>咳嗽</span></div>
+                    <div class="symptom-item" data-symptom="腹泻"><span>腹泻</span></div>
+                    <div class="symptom-item" data-symptom="胃痛"><span>胃痛</span></div>
+                    <div class="symptom-item" data-symptom="失眠"><span>失眠</span></div>
+                    <div class="symptom-item" data-symptom="焦虑"><span>焦虑</span></div>
+                    <div class="symptom-item" data-symptom="感冒"><span>感冒</span></div>
+                    <div class="symptom-item" data-symptom="关节痛"><span>关节痛</span></div>
+                    <div class="symptom-item" data-symptom="过敏"><span>过敏</span></div>
+                    <div class="symptom-item" data-symptom="压力大"><span>压力大</span></div>
+                    <div class="symptom-item" data-symptom="心情不好"><span>心情不好</span></div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-title">📚 健康资讯</div>
+                <div class="article-list" id="articles-preview">
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-title">📞 紧急电话</div>
+                <div style="display: flex; gap: 10px;">
+                    <button class="btn btn-secondary btn-small" onclick="alert('120')">急救 120</button>
+                    <button class="btn btn-secondary btn-small" onclick="alert('110')">报警 110</button>
+                    <button class="btn btn-secondary btn-small" onclick="alert('119')">消防 119</button>
+                </div>
+            </div>
+        </div>
+        
+        <div id="chat" class="page">
+            <div class="card">
+                <div class="chat-area" id="chatArea">
+                    <div class="chat-message bot">
+                        <div class="chat-bubble">您好！我是安愈手记，您身边温暖的健康守护者。请问您有什么健康问题吗？无论是身体不适还是心理困扰，我都会耐心倾听并尽力帮助您 💝</div>
+                    </div>
+                </div>
+                
+                <div class="input-area">
+                    <input type="text" id="chatInput" placeholder="输入您的问题...">
+                    <button onclick="sendMessage()">发送</button>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-title">快捷症状</div>
+                <div class="symptom-grid">
+                    <div class="symptom-item" onclick="quickSend('头痛')"><span>头痛</span></div>
+                    <div class="symptom-item" onclick="quickSend('发热')"><span>发热</span></div>
+                    <div class="symptom-item" onclick="quickSend('咳嗽')"><span>咳嗽</span></div>
+                    <div class="symptom-item" onclick="quickSend('失眠')"><span>失眠</span></div>
+                    <div class="symptom-item" onclick="quickSend('焦虑')"><span>焦虑</span></div>
+                    <div class="symptom-item" onclick="quickSend('抑郁')"><span>抑郁</span></div>
+                    <div class="symptom-item" onclick="quickSend('压力大')"><span>压力大</span></div>
+                    <div class="symptom-item" onclick="quickSend('感冒')"><span>感冒</span></div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="drugs" class="page">
+            <input type="text" placeholder="搜索药品..." id="drugSearch" style="width: 100%; padding: 12px; border: 2px solid #eee; border-radius: 8px; font-size: 14px; margin-bottom: 15px;">
+            <div class="drug-list" id="drugList">
+            </div>
+        </div>
+        
+        <div id="more" class="page">
+            <div class="card">
+                <button class="btn btn-primary" onclick="showPage('weather')">🌤️ 天气健康</button>
+                <button class="btn btn-secondary" onclick="showPage('hospitals')">🏥 附近医院</button>
+                <button class="btn btn-secondary" onclick="showPage('counseling')">🧠 心理咨询</button>
+                <button class="btn btn-secondary" onclick="showPage('articles')">📚 健康资讯</button>
+                <button class="btn btn-secondary" onclick="showPage('history')">📝 问诊历史</button>
+                <button class="btn btn-secondary" onclick="showPage('feedback')">💭 意见反馈</button>
+                <button class="btn btn-secondary" onclick="showPage('ai-config')">⚙️ AI设置</button>
+            </div>
+            
+            <div class="hotline-box">
+                <div class="hotline-title">24小时心理援助热线</div>
+                <div class="hotline-number">400-161-9995</div>
+            </div>
+        </div>
+        
+        <div id="weather" class="page" style="display: none;">
+            <button class="btn btn-secondary" onclick="showPage('more')">← 返回</button>
+            <div class="card">
+                <div class="weather-card">
+                    <div class="weather-icon">☀️</div>
+                    <div class="weather-temp">26°C</div>
+                    <div class="weather-desc">晴 | 湿度 65% | 微风 | 紫外线强</div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-title">⚠️ 天气相关疾病预警</div>
+                <div class="disease-alert">
+                    <div class="disease-alert-title">☀️ 晴天注意事项</div>
+                    <div class="disease-alert-list">• 中暑：避免长时间户外活动<br>• 晒伤：做好防晒措施<br>• 脱水：及时补充水分</div>
+                </div>
+                <div class="disease-alert" style="margin-top: 10px;">
+                    <div class="disease-alert-title">💡 防护建议</div>
+                    <div class="disease-alert-list">• 外出戴帽子和太阳镜<br>• 穿透气吸汗的衣物<br>• 每隔1小时到阴凉处休息</div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="hospitals" class="page" style="display: none;">
+            <button class="btn btn-secondary" onclick="showPage('more')">← 返回</button>
+            <div class="card">
+                <div class="card-title">📞 紧急电话</div>
+                <button class="btn btn-primary" onclick="alert('120')">🚑 急救电话：120</button>
+            </div>
+            <div class="hospital-list" id="hospitalList">
+            </div>
+        </div>
+        
+        <div id="counseling" class="page" style="display: none;">
+            <button class="btn btn-secondary" onclick="showPage('more')">← 返回</button>
+            <div class="card">
+                <div class="card-title">🧠 常见心理问题</div>
+                <button class="btn btn-secondary" onclick="quickSend('焦虑')">焦虑情绪</button>
+                <button class="btn btn-secondary" onclick="quickSend('抑郁')">抑郁情绪</button>
+                <button class="btn btn-secondary" onclick="quickSend('压力大')">压力管理</button>
+                <button class="btn btn-secondary" onclick="quickSend('孤独')">孤独感</button>
+                <button class="btn btn-secondary" onclick="quickSend('失眠')">睡眠问题</button>
+            </div>
+            <div class="card">
+                <div class="card-title">📊 心理自测</div>
+                <button class="btn btn-primary" onclick="showQuiz('anxiety')">焦虑自评量表 (GAD-7)</button>
+                <button class="btn btn-secondary" onclick="showQuiz('depression')">抑郁自评量表 (PHQ-9)</button>
+            </div>
+            <div class="hotline-box">
+                <div class="hotline-title">24小时心理援助热线</div>
+                <div class="hotline-number">400-161-9995</div>
+            </div>
+        </div>
+        
+        <div id="articles" class="page" style="display: none;">
+            <button class="btn btn-secondary" onclick="showPage('more')">← 返回</button>
+            <input type="text" placeholder="搜索文章..." id="articleSearch" style="width: 100%; padding: 12px; border: 2px solid #eee; border-radius: 8px; font-size: 14px; margin-bottom: 15px;">
+            <div class="article-list" id="articleList">
+            </div>
+        </div>
+        
+        <div id="history" class="page" style="display: none;">
+            <button class="btn btn-secondary" onclick="showPage('more')">← 返回</button>
+            <div class="history-list" id="historyList">
+            </div>
+            <div class="empty-state" id="historyEmpty" style="display: none;">
+                <div class="empty-state-icon">📝</div>
+                <div class="empty-state-text">暂无问诊记录</div>
+            </div>
+        </div>
+        
+        <div id="feedback" class="page" style="display: none;">
+            <button class="btn btn-secondary" onclick="showPage('more')">← 返回</button>
+            <form class="feedback-form" id="feedbackForm">
+                <input type="text" placeholder="您的姓名（选填）" id="feedbackName">
+                <input type="text" placeholder="联系电话（选填）" id="feedbackPhone">
+                <textarea placeholder="请输入您的意见或建议..." id="feedbackContent"></textarea>
+                <button type="button" class="btn btn-primary" onclick="submitFeedback()">提交反馈</button>
+            </form>
+            <div class="hotline-box">
+                <div class="hotline-title">客服热线</div>
+                <div class="hotline-number">400-888-8888</div>
+            </div>
+        </div>
+        
+        <div id="article-detail" class="page" style="display: none;">
+            <button class="btn btn-secondary" onclick="showPage('articles')">← 返回</button>
+            <div class="article-detail" id="articleContent">
+            </div>
+        </div>
+        
+        <div id="quiz" class="page" style="display: none;">
+            <button class="btn btn-secondary" onclick="showPage('counseling')">← 返回</button>
+            <div class="card">
+                <div class="card-title" id="quizTitle">心理自测</div>
+                <div id="quizQuestions"></div>
+                <button class="btn btn-primary" onclick="calculateQuiz()" id="quizSubmit">提交</button>
+            </div>
+        </div>
+        
+        <div id="quiz-result" class="page" style="display: none;">
+            <button class="btn btn-secondary" onclick="showPage('counseling')">← 返回</button>
+            <div class="result-card">
+                <div class="result-title" id="resultTitle">测试结果</div>
+                <div class="result-score" id="resultScore">0分</div>
+                <div class="result-desc" id="resultDesc"></div>
+            </div>
+            <div class="card" id="resultAdvice"></div>
+        </div>
+        
+        <div id="ai-config" class="page" style="display: none;">
+            <button class="btn btn-secondary" onclick="showPage('more')">← 返回</button>
+            <div class="card">
+                <div class="card-title">⚙️ AI设置</div>
+                <div style="margin-bottom: 15px;">
+                    <label style="font-weight: 600; margin-bottom: 10px; display: block;">启用外部AI</label>
+                    <label class="switch" style="display: inline-block; cursor: pointer;">
+                        <input type="checkbox" id="aiEnable" onchange="toggleAI()">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <label style="font-weight: 600; margin-bottom: 10px; display: block;">OpenAI API Key</label>
+                    <input type="password" id="apiKey" placeholder="输入您的API密钥" style="width: 100%; padding: 12px; border: 2px solid #eee; border-radius: 8px; font-size: 14px;" disabled>
+                    <p style="font-size: 12px; color: #666; margin-top: 5px;">获取API Key: https://platform.openai.com/api-keys</p>
+                </div>
+                <div style="background: #fff3e0; padding: 12px; border-radius: 8px; margin-bottom: 15px;">
+                    <label style="font-weight: 600; color: #e65100; margin-bottom: 8px; display: block;">使用说明</label>
+                    <ul style="font-size: 12px; color: #555; list-style: none; padding-left: 0;">
+                        <li style="margin-bottom: 4px;">• 启用后，未匹配到本地知识库的问题将调用AI解答</li>
+                        <li style="margin-bottom: 4px;">• 需要有效的OpenAI API密钥</li>
+                        <li style="margin-bottom: 4px;">• API调用会产生费用，请合理使用</li>
+                        <li>• 本地知识库优先，AI作为补充</li>
+                    </ul>
+                </div>
+                <button class="btn btn-primary" onclick="saveAIConfig()">保存设置</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const diseaseDatabase = {
+            '头痛': {
+                name: '头痛',
+                description: '头痛是一种常见的症状，可能由多种原因引起。请不要担心，大多数头痛都是良性的，可以通过休息和适当的护理缓解。',
+                common_causes: ['压力和焦虑', '睡眠不足', '用眼过度', '饮食因素', '颈椎问题'],
+                suggestions: ['立即休息，找一个安静的环境', '轻轻按摩太阳穴', '保持规律作息', '避免咖啡因和酒精', '做眼保健操'],
+                recommended_drugs: ['布洛芬', '对乙酰氨基酚'],
+                when_to_see_doctor: ['头痛剧烈无法缓解', '伴有恶心呕吐', '视力模糊', '头痛频率增加'],
+                lifestyle_tips: ['保持良好姿势', '每天适量运动', '保证充足睡眠', '学会放松技巧'],
+                is_mental: false
+            },
+            '发热': {
+                name: '发热',
+                description: '发热是身体在抵抗感染的一种正常反应。适当的体温升高有助于身体对抗病原体。',
+                common_causes: ['病毒感染', '细菌感染', '免疫反应', '中暑'],
+                suggestions: ['多喝水补充水分', '适当休息', '保持室内通风', '穿着宽松衣物'],
+                recommended_drugs: ['对乙酰氨基酚', '布洛芬'],
+                when_to_see_doctor: ['体温超过39°C', '持续发热超过3天', '伴有呼吸困难', '精神状态不佳'],
+                lifestyle_tips: ['清淡饮食', '避免劳累', '勤洗手', '保持良好卫生'],
+                is_mental: false
+            },
+            '咳嗽': {
+                name: '咳嗽',
+                description: '咳嗽是呼吸道的一种保护性反射，帮助清除呼吸道分泌物和异物。',
+                common_causes: ['感冒', '支气管炎', '过敏', '环境刺激'],
+                suggestions: ['多喝温水', '保持空气湿润', '避免吸烟环境', '清淡饮食'],
+                recommended_drugs: ['氨溴索', '右美沙芬'],
+                when_to_see_doctor: ['咳嗽持续超过2周', '咳血', '呼吸困难', '伴有胸痛'],
+                lifestyle_tips: ['加强锻炼增强免疫力', '接种流感疫苗', '勤通风'],
+                is_mental: false
+            },
+            '腹泻': {
+                name: '腹泻',
+                description: '腹泻是指排便次数增多、大便稀薄。这通常是身体在排出有害物质的一种方式。',
+                common_causes: ['病毒感染', '细菌感染', '饮食不当', '药物副作用'],
+                suggestions: ['多喝水防止脱水', '清淡饮食', '注意休息', '补充电解质'],
+                recommended_drugs: ['蒙脱石散', '益生菌'],
+                when_to_see_doctor: ['严重脱水症状', '便血', '持续高烧', '腹痛剧烈'],
+                lifestyle_tips: ['注意饮食卫生', '不吃生冷食物', '勤洗手'],
+                is_mental: false
+            },
+            '胃痛': {
+                name: '胃痛',
+                description: '胃痛是一种常见的消化系统症状，可能与饮食、情绪等多种因素有关。',
+                common_causes: ['饮食不当', '胃炎', '胃溃疡', '压力过大'],
+                suggestions: ['规律饮食', '避免辛辣刺激食物', '饭后适当运动', '保持心情舒畅'],
+                recommended_drugs: ['奥美拉唑', '铝碳酸镁'],
+                when_to_see_doctor: ['剧烈疼痛无法缓解', '呕吐物带血', '黑便', '体重明显下降'],
+                lifestyle_tips: ['细嚼慢咽', '少食多餐', '戒烟限酒'],
+                is_mental: false
+            },
+            '感冒': {
+                name: '感冒',
+                description: '感冒是由病毒引起的上呼吸道感染，是一种自限性疾病，通常一周左右可自愈。',
+                common_causes: ['病毒感染', '免疫力下降', '受凉'],
+                suggestions: ['多喝水', '保证休息', '清淡饮食', '保持室内通风'],
+                recommended_drugs: ['复方氨酚烷胺', '板蓝根'],
+                when_to_see_doctor: ['持续高烧不退', '呼吸困难', '症状持续超过10天', '出现并发症'],
+                lifestyle_tips: ['加强锻炼', '均衡饮食', '勤洗手', '接种流感疫苗'],
+                is_mental: false
+            },
+            '失眠': {
+                name: '失眠',
+                description: '朋友，睡眠对身心健康非常重要。偶尔失眠是正常的，请不要因为失眠而更加焦虑。让我来帮您找回好睡眠。',
+                common_causes: ['压力和焦虑', '作息不规律', '睡前使用电子产品', '咖啡因摄入过多'],
+                suggestions: ['建立规律作息', '睡前仪式：洗个热水澡、阅读', '优化睡眠环境', '限制睡前电子产品'],
+                recommended_drugs: [],
+                when_to_see_doctor: ['失眠持续超过1个月', '严重影响日间功能', '出现焦虑或抑郁'],
+                lifestyle_tips: ['不要因为偶尔失眠而自责', '白天适当晒太阳', '避免白天午睡过长'],
+                is_mental: true,
+                warm_message: '好好休息是为了更好地出发。今晚，请放下所有烦恼，给自己一个平静的夜晚。您值得拥有一个甜美的好梦 🌙'
+            },
+            '焦虑': {
+                name: '焦虑情绪',
+                description: '亲爱的朋友，我能感受到您正在经历一段焦虑的时光。请相信，您并不孤单，很多人都有过类似的感受。焦虑是一种正常的情绪反应。',
+                common_causes: ['工作压力过大', '人际关系问题', '经济压力', '对未来的不确定感'],
+                suggestions: ['深呼吸练习', '正念冥想', '适度运动', '写日记', '培养爱好'],
+                recommended_drugs: [],
+                when_to_see_doctor: ['焦虑持续超过2周', '严重影响正常工作和生活', '出现惊恐发作'],
+                lifestyle_tips: ['保持规律作息', '减少咖啡因摄入', '每天给自己一些放松时间'],
+                is_mental: true,
+                warm_message: '请记住，焦虑是可以被管理和缓解的。您愿意主动寻求帮助，这本身就是非常勇敢的表现。每一天都是新的开始，相信自己！🌟'
+            },
+            '抑郁': {
+                name: '抑郁情绪',
+                description: '亲爱的朋友，如果您正在经历情绪低落的时期，我想告诉您：您的感受是被看见的、被理解的。抑郁只是情绪的感冒。',
+                common_causes: ['生活压力和挫折', '人际关系问题', '失去重要的人或事'],
+                suggestions: ['保持规律作息', '适度运动', '保持社交', '做小事给自己成就感'],
+                recommended_drugs: [],
+                when_to_see_doctor: ['情绪低落持续超过2周', '出现自我伤害的念头', '严重影响日常生活'],
+                lifestyle_tips: ['记住寻求帮助是勇敢的行为', '您并不孤单', '每一天都是新的希望'],
+                is_mental: true,
+                warm_message: '请记住，无论您现在感觉多么困难，都有人在乎您、关心您。黑暗不会永远持续，阳光总会在前方等着我们。💪❤️'
+            },
+            '压力大': {
+                name: '压力',
+                description: '朋友，我能理解您现在承受着很大的压力。请先深呼吸，告诉自己：压力是生活的一部分，我已经在努力应对了。',
+                common_causes: ['工作或学业压力', '经济负担', '人际关系冲突', '时间管理困难'],
+                suggestions: ['时间管理', '学会拒绝', '放松技巧', '适度运动', '与他人交流'],
+                recommended_drugs: [],
+                when_to_see_doctor: ['压力导致严重身体不适', '影响正常生活和工作', '出现焦虑或抑郁症状'],
+                lifestyle_tips: ['您已经很努力了，请不要对自己太苛刻', '休息不是浪费时间', '学会庆祝小小的胜利'],
+                is_mental: true,
+                warm_message: '压力再大，也大不过您的潜力。请相信，每一次的挑战都是成长的机会。您值得被温柔以待 🌈'
+            },
+            '孤独': {
+                name: '孤独感',
+                description: '亲爱的朋友，如果您感到孤独，请相信这种感受是暂时的，也是可以改变的。您来到这个世界，就是有意义的。',
+                common_causes: ['社交圈变化', '搬到新环境', '失去朋友或亲人'],
+                suggestions: ['主动联系朋友', '参加兴趣活动', '培养爱好', '志愿服务'],
+                recommended_drugs: [],
+                when_to_see_doctor: ['孤独感持续超过2周', '严重影响日常生活', '产生自我伤害的想法'],
+                lifestyle_tips: ['您的价值不取决于有多少人围绕在身边', '真正的连接比数量更重要'],
+                is_mental: true,
+                warm_message: '孤独不是您的标签，您是被爱的、被需要的。即使现在身边没有人，也请相信，您并不孤单。我在这里陪您 💕'
+            },
+            '心情不好': {
+                name: '心情不好',
+                description: '亲爱的朋友，我能感受到您今天可能过得不太顺利。请允许自己有这样的时刻，情绪起伏是正常的。给您一个大大的拥抱 🤗',
+                common_causes: ['生活中遇到挫折', '人际关系问题', '疲劳或压力过大'],
+                suggestions: ['允许自己有情绪', '做一些让自己开心的小事', '和信任的人聊聊天', '出去走走'],
+                recommended_drugs: [],
+                when_to_see_doctor: ['心情不好持续很长时间', '严重影响日常生活', '出现自我伤害的想法'],
+                lifestyle_tips: ['今天的不开心不代表明天也会不开心', '给自己一些时间和耐心'],
+                is_mental: true,
+                warm_message: '朋友，今天辛苦了。无论发生了什么，请记得：明天会是新的一天，您值得拥有美好的一切。🌸'
+            },
+            '关节痛': {
+                name: '关节痛',
+                description: '关节痛是常见的症状，可能与多种因素有关。适当的护理和生活习惯调整有助于缓解不适。',
+                common_causes: ['关节炎', '运动损伤', '年龄增长', '受凉'],
+                suggestions: ['注意保暖', '适当锻炼', '保持健康体重', '避免过度劳累'],
+                recommended_drugs: ['布洛芬', '双氯芬酸钠'],
+                when_to_see_doctor: ['关节红肿发热', '关节活动受限', '疼痛持续不缓解'],
+                lifestyle_tips: ['均衡饮食补充钙质', '避免长时间保持同一姿势'],
+                is_mental: false
+            },
+            '过敏': {
+                name: '过敏',
+                description: '过敏是免疫系统对某些物质的过度反应。了解自己的过敏原并避免接触是关键。',
+                common_causes: ['花粉', '尘螨', '宠物皮屑', '食物', '药物'],
+                suggestions: ['避免接触过敏原', '保持室内清洁', '使用空气净化器', '随身携带抗过敏药物'],
+                recommended_drugs: ['氯雷他定', '西替利嗪'],
+                when_to_see_doctor: ['出现呼吸困难', '面部肿胀', '严重皮疹', '过敏性休克'],
+                lifestyle_tips: ['保持室内通风', '定期清洗床上用品', '注意饮食成分'],
+                is_mental: false
+            },
+            '高血压': {
+                name: '高血压',
+                description: '高血压是一种常见的慢性疾病，被称为"沉默的杀手"。早期通常没有明显症状，但长期控制不佳会增加心脑血管疾病风险。',
+                common_causes: ['遗传因素', '高盐饮食', '肥胖', '缺乏运动', '长期压力'],
+                suggestions: ['低盐饮食：每天不超过5克', '规律运动：每周150分钟中等强度运动', '控制体重', '戒烟限酒', '保持心情舒畅'],
+                recommended_drugs: ['硝苯地平', '氨氯地平', '厄贝沙坦'],
+                when_to_see_doctor: ['血压持续高于140/90mmHg', '出现头晕头痛', '视力模糊', '胸闷气短'],
+                lifestyle_tips: ['定期监测血压', '避免情绪激动', '保证充足睡眠'],
+                is_mental: false
+            },
+            '糖尿病': {
+                name: '糖尿病',
+                description: '糖尿病是一种代谢性疾病，主要特征是血糖水平持续升高。通过科学管理，可以有效控制病情。',
+                common_causes: ['遗传因素', '肥胖', '缺乏运动', '不健康饮食'],
+                suggestions: ['控制饮食：低糖低脂', '规律运动：每周至少150分钟', '监测血糖', '遵医嘱用药'],
+                recommended_drugs: ['二甲双胍', '格列齐特', '胰岛素'],
+                when_to_see_doctor: ['血糖持续升高', '出现多饮多食多尿', '视力模糊', '伤口愈合缓慢'],
+                lifestyle_tips: ['控制体重', '定期体检', '足部护理'],
+                is_mental: false
+            },
+            '颈椎病': {
+                name: '颈椎病',
+                description: '颈椎病是一种常见的退行性疾病，与长期不良姿势密切相关。',
+                common_causes: ['长期低头', '不良坐姿', '年龄增长', '颈部外伤'],
+                suggestions: ['保持正确姿势', '定时活动颈部', '选择合适枕头', '颈部保暖'],
+                recommended_drugs: ['布洛芬', '甲钴胺'],
+                when_to_see_doctor: ['颈部疼痛持续不缓解', '手臂麻木', '头晕恶心', '行走不稳'],
+                lifestyle_tips: ['做颈椎保健操', '避免长时间低头看手机'],
+                is_mental: false
+            },
+            '肩周炎': {
+                name: '肩周炎',
+                description: '肩周炎是肩关节周围软组织的慢性炎症，导致肩关节活动受限和疼痛。',
+                common_causes: ['长期保持同一姿势', '外伤后制动', '年龄增长', '过度使用'],
+                suggestions: ['适当锻炼肩关节', '局部热敷', '避免提重物', '注意保暖'],
+                recommended_drugs: ['布洛芬', '双氯芬酸钠'],
+                when_to_see_doctor: ['肩关节活动严重受限', '疼痛剧烈', '持续超过3个月'],
+                lifestyle_tips: ['做肩部拉伸运动', '避免长时间保持同一姿势'],
+                is_mental: false
+            },
+            '鼻炎': {
+                name: '鼻炎',
+                description: '鼻炎是鼻腔黏膜的炎症性疾病，常见症状包括鼻塞、流涕、打喷嚏等。',
+                common_causes: ['过敏原', '病毒感染', '冷空气刺激', '空气污染'],
+                suggestions: ['避免过敏原', '生理盐水洗鼻', '保持室内湿润', '加强锻炼'],
+                recommended_drugs: ['氯雷他定', '糠酸莫米松'],
+                when_to_see_doctor: ['症状持续超过2周', '严重影响呼吸', '出现头痛'],
+                lifestyle_tips: ['佩戴口罩', '定期清洗鼻腔'],
+                is_mental: false
+            },
+            '皮肤瘙痒': {
+                name: '皮肤瘙痒',
+                description: '皮肤瘙痒是一种常见的皮肤感觉异常，可能由多种原因引起。',
+                common_causes: ['皮肤干燥', '过敏', '蚊虫叮咬', '湿疹', '系统性疾病'],
+                suggestions: ['保持皮肤湿润', '避免搔抓', '穿棉质衣物', '避免刺激性护肤品'],
+                recommended_drugs: ['炉甘石洗剂', '氯雷他定'],
+                when_to_see_doctor: ['瘙痒持续不缓解', '出现皮疹', '伴有其他症状'],
+                lifestyle_tips: ['多喝水', '避免热水烫洗', '清淡饮食'],
+                is_mental: false
+            },
+            '心悸': {
+                name: '心悸',
+                description: '心悸是一种自觉心脏跳动的不适感或心慌感。偶尔出现通常无需担心，但频繁发作需要关注。',
+                common_causes: ['情绪激动', '运动后', '咖啡因摄入过多', '心律失常', '贫血'],
+                suggestions: ['保持冷静', '深呼吸', '避免刺激性物质', '规律作息'],
+                recommended_drugs: [],
+                when_to_see_doctor: ['频繁发作', '伴有胸痛', '呼吸困难', '头晕晕厥'],
+                lifestyle_tips: ['避免熬夜', '戒烟限酒', '管理情绪压力'],
+                is_mental: false
+            },
+            '胸闷': {
+                name: '胸闷',
+                description: '胸闷是一种胸部发闷、压迫感或窒息感。可能与多种因素有关，需要重视。',
+                common_causes: ['情绪压力', '心脏问题', '肺部疾病', '胃食管反流'],
+                suggestions: ['放松心情', '调整呼吸', '保持室内通风', '避免饭后立即躺下'],
+                recommended_drugs: [],
+                when_to_see_doctor: ['胸闷持续不缓解', '伴有胸痛', '呼吸困难', '放射到肩背'],
+                lifestyle_tips: ['规律运动', '控制体重', '避免情绪剧烈波动'],
+                is_mental: false
+            },
+            '背痛': {
+                name: '背痛',
+                description: '背痛是一种常见的肌肉骨骼问题，可能影响生活质量。',
+                common_causes: ['不良姿势', '肌肉劳损', '椎间盘突出', '年龄增长'],
+                suggestions: ['保持正确姿势', '适当锻炼', '选择合适床垫', '局部热敷'],
+                recommended_drugs: ['布洛芬', '双氯芬酸钠'],
+                when_to_see_doctor: ['疼痛持续超过2周', '放射到腿部', '大小便失禁', '伴有麻木'],
+                lifestyle_tips: ['做背部拉伸', '避免久坐久站'],
+                is_mental: false
+            },
+            '疲劳': {
+                name: '疲劳',
+                description: '朋友，我能感受到您现在很疲惫。身体的疲惫往往是在提醒我们需要停下来休息。',
+                common_causes: ['睡眠不足', '过度劳累', '压力过大', '营养不良', '贫血'],
+                suggestions: ['保证充足睡眠', '适当休息', '均衡饮食', '适度运动'],
+                recommended_drugs: [],
+                when_to_see_doctor: ['疲劳持续不缓解', '伴有体重下降', '发热', '情绪低落'],
+                lifestyle_tips: ['学会拒绝', '给自己放假', '做一些让自己放松的事情'],
+                is_mental: true,
+                warm_message: '请记住，照顾好自己不是自私，而是为了更好地前行。给自己一些休息的时间，您值得被温柔对待 💕'
+            },
+            '食欲不振': {
+                name: '食欲不振',
+                description: '食欲不振是指对食物缺乏兴趣或欲望。这可能是身体或情绪问题的信号。',
+                common_causes: ['情绪问题', '压力过大', '消化系统问题', '药物副作用'],
+                suggestions: ['保持心情愉快', '少食多餐', '食物多样化', '适当运动'],
+                recommended_drugs: [],
+                when_to_see_doctor: ['持续超过2周', '体重明显下降', '伴有恶心呕吐', '发热'],
+                lifestyle_tips: ['营造愉快的用餐环境', '避免饭前吃零食'],
+                is_mental: false
+            },
+            '耳鸣': {
+                name: '耳鸣',
+                description: '耳鸣是指在没有外界声音刺激的情况下，耳朵里出现异常的声音感觉。',
+                common_causes: ['噪音暴露', '耳部疾病', '年龄增长', '压力过大', '药物副作用'],
+                suggestions: ['避免噪音环境', '保持心情舒畅', '避免熬夜', '减少咖啡因摄入'],
+                recommended_drugs: [],
+                when_to_see_doctor: ['耳鸣持续不缓解', '伴有听力下降', '头晕头痛'],
+                lifestyle_tips: ['定期体检', '保护听力'],
+                is_mental: false
+            },
+            '视力模糊': {
+                name: '视力模糊',
+                description: '视力模糊是指看东西不清楚。可能与眼部问题或其他健康问题有关。',
+                common_causes: ['近视或远视', '用眼过度', '干眼症', '白内障', '糖尿病并发症'],
+                suggestions: ['注意用眼卫生', '定时休息', '多眨眼', '使用人工泪液'],
+                recommended_drugs: [],
+                when_to_see_doctor: ['视力突然下降', '伴有眼痛', '视野缺损', '闪光感'],
+                lifestyle_tips: ['做眼保健操', '多吃富含维生素A的食物'],
+                is_mental: false
+            },
+            '口臭': {
+                name: '口臭',
+                description: '口臭是指口腔中散发出来的异味。大多数情况下与口腔卫生有关。',
+                common_causes: ['口腔卫生不佳', '牙周病', '消化系统问题', '饮食习惯'],
+                suggestions: ['早晚刷牙', '使用牙线', '定期洗牙', '饭后漱口'],
+                recommended_drugs: [],
+                when_to_see_doctor: ['口臭持续不缓解', '伴有牙龈出血', '胃痛'],
+                lifestyle_tips: ['多喝水', '少吃辛辣刺激性食物', '戒烟限酒'],
+                is_mental: false
+            },
+            '脱发': {
+                name: '脱发',
+                description: '朋友，脱发是很多人都会遇到的困扰，请不要过于焦虑。适当的护理和生活方式调整可以帮助改善。',
+                common_causes: ['遗传因素', '压力过大', '营养不良', '激素变化'],
+                suggestions: ['保持头皮清洁', '避免过度烫染', '均衡饮食', '管理压力'],
+                recommended_drugs: [],
+                when_to_see_doctor: ['脱发严重', '出现斑秃', '伴有其他症状'],
+                lifestyle_tips: ['减少熬夜', '保持心情愉快', '适当头部按摩'],
+                is_mental: true,
+                warm_message: '请记住，您的价值不取决于头发的多少。每个人都有自己独特的美丽，您也是独一无二的 💫'
+            },
+            '更年期': {
+                name: '更年期',
+                description: '朋友，更年期是每个女性都会经历的自然生理过程，这是生命的一个新阶段，不是疾病。',
+                common_causes: ['年龄增长', '卵巢功能衰退', '雌激素水平下降'],
+                suggestions: ['保持积极心态', '坚持适度运动', '均衡饮食', '保证充足睡眠'],
+                recommended_drugs: [],
+                when_to_see_doctor: ['症状严重影响生活', '出现严重情绪波动', '有骨质疏松风险'],
+                lifestyle_tips: ['多吃豆制品', '补充钙和维生素D', '保持社交活动'],
+                is_mental: true,
+                warm_message: '这是一个新的开始，学会关爱自己，接纳身体的变化。您依然美丽，依然强大！🌺'
+            },
+            '耳鸣': {
+                name: '耳鸣',
+                description: '耳鸣是指在没有外界声音刺激的情况下，耳朵里出现异常的声音感觉。很多人都有过类似经历，请不要过于担心。',
+                common_causes: ['噪音暴露', '耳部疾病', '年龄增长', '压力过大'],
+                suggestions: ['避免噪音环境', '保持心情舒畅', '避免熬夜', '减少咖啡因摄入'],
+                recommended_drugs: [],
+                when_to_see_doctor: ['耳鸣持续不缓解', '伴有听力下降', '头晕头痛'],
+                lifestyle_tips: ['定期体检', '保护听力', '学会放松'],
+                is_mental: false
+            },
+            '颈椎病': {
+                name: '颈椎病',
+                description: '颈椎病是一种常见的退行性疾病，与长期不良姿势密切相关。通过正确的护理和锻炼可以有效改善。',
+                common_causes: ['长期低头', '不良坐姿', '年龄增长', '颈部外伤'],
+                suggestions: ['保持正确姿势', '定时活动颈部', '选择合适枕头', '颈部保暖'],
+                recommended_drugs: ['布洛芬', '甲钴胺'],
+                when_to_see_doctor: ['颈部疼痛持续不缓解', '手臂麻木', '头晕恶心'],
+                lifestyle_tips: ['做颈椎保健操', '避免长时间低头看手机', '适当运动'],
+                is_mental: false
+            },
+            '肩周炎': {
+                name: '肩周炎',
+                description: '肩周炎是肩关节周围软组织的慢性炎症，导致肩关节活动受限和疼痛。通过坚持锻炼通常可以恢复。',
+                common_causes: ['长期保持同一姿势', '外伤后制动', '年龄增长', '过度使用'],
+                suggestions: ['适当锻炼肩关节', '局部热敷', '避免提重物', '注意保暖'],
+                recommended_drugs: ['布洛芬', '双氯芬酸钠'],
+                when_to_see_doctor: ['肩关节活动严重受限', '疼痛剧烈', '持续超过3个月'],
+                lifestyle_tips: ['做肩部拉伸运动', '避免长时间保持同一姿势'],
+                is_mental: false
+            },
+            '鼻炎': {
+                name: '鼻炎',
+                description: '鼻炎是鼻腔黏膜的炎症性疾病，常见症状包括鼻塞、流涕、打喷嚏等。通过正确的护理可以有效控制。',
+                common_causes: ['过敏原', '病毒感染', '冷空气刺激', '空气污染'],
+                suggestions: ['避免过敏原', '生理盐水洗鼻', '保持室内湿润', '加强锻炼'],
+                recommended_drugs: ['氯雷他定', '糠酸莫米松'],
+                when_to_see_doctor: ['症状持续超过2周', '严重影响呼吸', '出现头痛'],
+                lifestyle_tips: ['佩戴口罩', '定期清洗鼻腔', '增强免疫力'],
+                is_mental: false
+            },
+            '口腔溃疡': {
+                name: '口腔溃疡',
+                description: '口腔溃疡是一种常见的口腔黏膜疾病，虽然疼痛但通常会自行愈合。',
+                common_causes: ['免疫力下降', '维生素缺乏', '压力过大', '口腔损伤'],
+                suggestions: ['保持口腔清洁', '避免辛辣刺激食物', '保证充足睡眠', '补充维生素'],
+                recommended_drugs: ['口腔溃疡散', '西瓜霜喷剂'],
+                when_to_see_doctor: ['溃疡持续超过1周', '疼痛剧烈', '反复发作'],
+                lifestyle_tips: ['多喝水', '保持心情愉快', '避免熬夜'],
+                is_mental: false
+            },
+            '干眼症': {
+                name: '干眼症',
+                description: '干眼症是指泪液分泌不足或蒸发过快导致的眼部不适。现在很多人长时间使用电子产品，容易出现这个问题。',
+                common_causes: ['长时间用眼', '环境干燥', '年龄增长', '某些药物影响'],
+                suggestions: ['多眨眼', '定时休息', '使用人工泪液', '保持室内湿润'],
+                recommended_drugs: ['人工泪液'],
+                when_to_see_doctor: ['症状持续不缓解', '视力模糊', '眼痛明显'],
+                lifestyle_tips: ['做眼保健操', '多吃富含维生素A的食物', '控制电子产品使用时间'],
+                is_mental: false
+            },
+            '痛风': {
+                name: '痛风',
+                description: '痛风是由于尿酸代谢异常导致的疾病，常见于关节部位，尤其是大脚趾。通过饮食控制和药物治疗可以有效管理。',
+                common_causes: ['高嘌呤饮食', '饮酒', '肥胖', '遗传因素'],
+                suggestions: ['限制高嘌呤食物摄入', '多喝水', '戒酒', '控制体重'],
+                recommended_drugs: ['别嘌醇', '苯溴马隆'],
+                when_to_see_doctor: ['关节疼痛反复发作', '出现痛风石', '肾功能异常'],
+                lifestyle_tips: ['规律运动', '避免受凉', '定期检查尿酸'],
+                is_mental: false
+            },
+            '甲状腺功能亢进': {
+                name: '甲亢',
+                description: '甲状腺功能亢进是甲状腺激素分泌过多导致的疾病。及时诊断和治疗非常重要。',
+                common_causes: ['自身免疫疾病', '遗传因素', '精神压力'],
+                suggestions: ['注意休息', '避免劳累', '保持心情舒畅', '低碘饮食'],
+                recommended_drugs: ['甲巯咪唑', '丙硫氧嘧啶'],
+                when_to_see_doctor: ['出现心悸、手抖、体重下降', '眼球突出', '颈部肿大'],
+                lifestyle_tips: ['保证营养摄入', '避免刺激', '定期复查'],
+                is_mental: false
+            },
+            '慢性胃炎': {
+                name: '慢性胃炎',
+                description: '慢性胃炎是胃黏膜的慢性炎症，是消化系统常见疾病。多数患者可无症状，有症状者主要表现为上腹痛或不适。',
+                common_causes: ['幽门螺杆菌感染', '饮食不当', '药物刺激', '精神因素'],
+                suggestions: ['规律饮食', '清淡易消化', '戒烟限酒', '避免熬夜'],
+                recommended_drugs: ['奥美拉唑', '兰索拉唑', '枸橼酸铋钾'],
+                when_to_see_doctor: ['上腹疼痛持续不缓解', '黑便', '呕血', '体重明显下降'],
+                lifestyle_tips: ['细嚼慢咽', '少吃生冷辛辣', '保持心情愉快'],
+                is_mental: false
+            },
+            '胃溃疡': {
+                name: '胃溃疡',
+                description: '胃溃疡是胃黏膜被胃酸和胃蛋白酶消化形成的慢性溃疡。典型症状是餐后半小时到1小时出现上腹部疼痛。',
+                common_causes: ['幽门螺杆菌感染', '长期服用非甾体抗炎药', '吸烟', '精神紧张'],
+                suggestions: ['规律作息', '少食多餐', '避免刺激性食物', '保持心情舒畅'],
+                recommended_drugs: ['奥美拉唑', '雷贝拉唑', '阿莫西林'],
+                when_to_see_doctor: ['剧烈腹痛', '呕血', '黑便', '穿孔'],
+                lifestyle_tips: ['戒烟限酒', '避免过度劳累', '定期复查'],
+                is_mental: false
+            },
+            '十二指肠溃疡': {
+                name: '十二指肠溃疡',
+                description: '十二指肠溃疡是发生在十二指肠的慢性溃疡，典型症状是空腹痛或夜间痛，进食后缓解。',
+                common_causes: ['幽门螺杆菌感染', '胃酸分泌过多', '精神压力', '饮食不规律'],
+                suggestions: ['定时进餐', '避免饥饿', '少吃辛辣刺激', '保证睡眠'],
+                recommended_drugs: ['雷尼替丁', '法莫替丁', '克拉霉素'],
+                when_to_see_doctor: ['剧烈疼痛', '呕血', '黑便', '穿孔'],
+                lifestyle_tips: ['规律饮食', '戒烟限酒', '减少压力'],
+                is_mental: false
+            },
+            '胆囊炎': {
+                name: '胆囊炎',
+                description: '胆囊炎是胆囊的炎症性疾病，常与胆结石并存。右上腹疼痛是主要症状。',
+                common_causes: ['胆囊结石', '细菌感染', '胆囊管梗阻', '饮食不当'],
+                suggestions: ['低脂饮食', '少食多餐', '避免油腻食物', '戒烟限酒'],
+                recommended_drugs: ['消炎利胆片', '头孢类抗生素'],
+                when_to_see_doctor: ['剧烈腹痛', '发热', '黄疸', '呕吐'],
+                lifestyle_tips: ['规律饮食', '控制体重', '定期体检'],
+                is_mental: false
+            },
+            '胆结石': {
+                name: '胆结石',
+                description: '胆结石是胆囊或胆管内形成的固体物质。多数患者无症状，有症状时表现为胆绞痛。',
+                common_causes: ['肥胖', '高脂肪饮食', '糖尿病', '遗传因素'],
+                suggestions: ['低脂饮食', '规律饮食', '控制体重', '多喝水'],
+                recommended_drugs: ['熊去氧胆酸', '消炎利胆片'],
+                when_to_see_doctor: ['胆绞痛频繁发作', '发热', '黄疸', '胆囊穿孔'],
+                lifestyle_tips: ['多吃蔬菜水果', '规律运动', '定期复查'],
+                is_mental: false
+            },
+            '胰腺炎': {
+                name: '胰腺炎',
+                description: '胰腺炎是胰腺的炎症性疾病，分为急性和慢性两种。急性胰腺炎病情凶险，需紧急处理。',
+                common_causes: ['胆道疾病', '饮酒', '暴饮暴食', '高脂血症'],
+                suggestions: ['戒酒', '避免暴饮暴食', '低脂饮食', '控制血脂'],
+                recommended_drugs: [],
+                when_to_see_doctor: ['剧烈腹痛', '呕吐', '发热', '休克症状'],
+                lifestyle_tips: ['规律饮食', '戒烟限酒', '控制体重'],
+                is_mental: false
+            },
+            '肝炎': {
+                name: '肝炎',
+                description: '肝炎是肝脏的炎症性疾病，常见类型有甲肝、乙肝、丙肝等。及时诊断和治疗非常重要。',
+                common_causes: ['病毒感染', '饮酒', '药物', '自身免疫'],
+                suggestions: ['注意休息', '清淡饮食', '戒烟限酒', '避免劳累'],
+                recommended_drugs: ['恩替卡韦', '替诺福韦', '干扰素'],
+                when_to_see_doctor: ['乏力食欲减退', '黄疸', '肝区疼痛', '腹水'],
+                lifestyle_tips: ['定期体检', '接种疫苗', '避免共用个人物品'],
+                is_mental: false
+            },
+            '肝硬化': {
+                name: '肝硬化',
+                description: '肝硬化是肝脏长期受损后形成的慢性疾病，晚期可能出现腹水、肝性脑病等严重并发症。',
+                common_causes: ['病毒性肝炎', '长期饮酒', '脂肪肝', '自身免疫性疾病'],
+                suggestions: ['绝对戒酒', '低盐饮食', '避免劳累', '预防感染'],
+                recommended_drugs: ['螺内酯', '呋塞米', '乳果糖'],
+                when_to_see_doctor: ['腹水', '呕血', '意识模糊', '发热'],
+                lifestyle_tips: ['定期复查', '控制体重', '避免使用伤肝药物'],
+                is_mental: false
+            },
+            '肾结石': {
+                name: '肾结石',
+                description: '肾结石是发生在肾脏的结石，常见症状是肾绞痛和血尿。',
+                common_causes: ['饮水不足', '高钙饮食', '高嘌呤饮食', '遗传因素'],
+                suggestions: ['多喝水', '多运动', '低钙低嘌呤饮食', '控制体重'],
+                recommended_drugs: ['排石颗粒', '坦索罗辛'],
+                when_to_see_doctor: ['剧烈肾绞痛', '血尿', '发热', '排尿困难'],
+                lifestyle_tips: ['每天饮水2000毫升以上', '少吃动物内脏', '定期体检'],
+                is_mental: false
+            },
+            '尿路感染': {
+                name: '尿路感染',
+                description: '尿路感染是泌尿系统受病原体感染引起的疾病，女性发病率高于男性。',
+                common_causes: ['细菌感染', '个人卫生差', '尿路梗阻', '免疫力下降'],
+                suggestions: ['多喝水', '注意个人卫生', '避免憋尿', '清淡饮食'],
+                recommended_drugs: ['左氧氟沙星', '头孢呋辛', '三金片'],
+                when_to_see_doctor: ['高热', '腰痛明显', '血尿', '反复发作'],
+                lifestyle_tips: ['勤换内裤', '性生活后及时排尿', '增强免疫力'],
+                is_mental: false
+            },
+            '前列腺炎': {
+                name: '前列腺炎',
+                description: '前列腺炎是男性前列腺的炎症性疾病，常见于中青年男性。',
+                common_causes: ['细菌感染', '久坐', '性生活不规律', '饮食不当'],
+                suggestions: ['避免久坐', '规律性生活', '戒烟限酒', '清淡饮食'],
+                recommended_drugs: ['左氧氟沙星', '坦索罗辛', '前列康'],
+                when_to_see_doctor: ['尿频尿急尿痛', '会阴部疼痛', '排尿困难', '血精'],
+                lifestyle_tips: ['适当运动', '避免辛辣刺激', '定期体检'],
+                is_mental: false
+            },
+            '盆腔炎': {
+                name: '盆腔炎',
+                description: '盆腔炎是女性盆腔内器官的炎症，包括子宫、输卵管、卵巢等。',
+                common_causes: ['细菌感染', '性生活频繁', '宫腔操作', '免疫力下降'],
+                suggestions: ['注意个人卫生', '避免不洁性生活', '增强免疫力', '及时治疗阴道炎'],
+                recommended_drugs: ['头孢类抗生素', '甲硝唑', '妇科千金片'],
+                when_to_see_doctor: ['下腹痛明显', '发热', '白带异常', '月经不调'],
+                lifestyle_tips: ['经期避免性生活', '勤换卫生巾', '定期妇科检查'],
+                is_mental: false
+            },
+            '阴道炎': {
+                name: '阴道炎',
+                description: '阴道炎是阴道黏膜的炎症，常见类型有滴虫性、霉菌性、细菌性等。',
+                common_causes: ['细菌感染', '真菌感染', '滴虫感染', '个人卫生差'],
+                suggestions: ['注意个人卫生', '穿棉质内裤', '避免滥用抗生素', '性生活卫生'],
+                recommended_drugs: ['甲硝唑', '克霉唑', '制霉菌素'],
+                when_to_see_doctor: ['外阴瘙痒', '白带异常', '异味', '反复发作'],
+                lifestyle_tips: ['勤换内裤', '内裤单独清洗', '避免刺激性洗液'],
+                is_mental: false
+            },
+            '宫颈炎': {
+                name: '宫颈炎',
+                description: '宫颈炎是宫颈的炎症性疾病，可能影响生育，需及时治疗。',
+                common_causes: ['细菌感染', '性生活', '分娩', '流产'],
+                suggestions: ['注意性生活卫生', '避免不洁性生活', '定期妇科检查', '及时治疗'],
+                recommended_drugs: ['保妇康栓', '消糜栓'],
+                when_to_see_doctor: ['白带增多', '接触性出血', '下腹痛', '腰骶部酸痛'],
+                lifestyle_tips: ['做好避孕', '避免多次流产', '增强免疫力'],
+                is_mental: false
+            },
+            '月经不调': {
+                name: '月经不调',
+                description: '月经不调是指月经周期、经期、经量等发生异常。可能与内分泌、精神因素等有关。',
+                common_causes: ['内分泌失调', '精神压力', '营养不良', '器质性病变'],
+                suggestions: ['保持心情舒畅', '规律作息', '均衡饮食', '适当运动'],
+                recommended_drugs: ['乌鸡白凤丸', '益母草颗粒', '黄体酮'],
+                when_to_see_doctor: ['月经周期紊乱超过3个月', '经量过多或过少', '严重痛经', '非经期出血'],
+                lifestyle_tips: ['经期注意保暖', '避免生冷食物', '学会调节情绪'],
+                is_mental: false
+            },
+            '痛经': {
+                name: '痛经',
+                description: '痛经是指经期或经前后出现的下腹部疼痛、坠胀，可伴有腰酸、乏力等症状。',
+                common_causes: ['前列腺素分泌过多', '子宫位置异常', '精神紧张', '遗传因素'],
+                suggestions: ['经期保暖', '避免劳累', '清淡饮食', '保持心情舒畅'],
+                recommended_drugs: ['布洛芬', '萘普生', '痛经宝颗粒'],
+                when_to_see_doctor: ['疼痛剧烈无法忍受', '影响正常生活', '伴有异常出血', '疼痛逐渐加重'],
+                lifestyle_tips: ['规律运动', '经期喝红糖水', '避免生冷辛辣'],
+                is_mental: false
+            },
+            '乳腺增生': {
+                name: '乳腺增生',
+                description: '乳腺增生是乳腺组织的良性增生，与内分泌紊乱有关，常见于中青年女性。',
+                common_causes: ['内分泌失调', '精神压力', '饮食不当', '遗传因素'],
+                suggestions: ['保持心情舒畅', '规律作息', '清淡饮食', '适当运动'],
+                recommended_drugs: ['逍遥丸', '乳癖消', '小金丸'],
+                when_to_see_doctor: ['乳房肿块增大', '疼痛持续不缓解', '乳头溢液', '乳头内陷'],
+                lifestyle_tips: ['定期乳腺检查', '穿戴合适内衣', '学会乳房自检'],
+                is_mental: false
+            },
+            '骨质疏松': {
+                name: '骨质疏松',
+                description: '骨质疏松是骨量减少、骨组织微结构破坏导致骨脆性增加的疾病，易发生骨折。',
+                common_causes: ['年龄增长', '雌激素下降', '钙摄入不足', '缺乏运动'],
+                suggestions: ['补充钙质', '补充维生素D', '适当运动', '戒烟限酒'],
+                recommended_drugs: ['碳酸钙', '维D钙', '阿仑膦酸钠'],
+                when_to_see_doctor: ['腰背疼痛', '身高变矮', '驼背', '发生骨折'],
+                lifestyle_tips: ['多晒太阳', '多吃奶制品', '定期骨密度检查'],
+                is_mental: false
+            },
+            '类风湿关节炎': {
+                name: '类风湿关节炎',
+                description: '类风湿关节炎是一种自身免疫性疾病，主要表现为关节肿胀、疼痛、僵硬，晚期可能导致关节畸形。',
+                common_causes: ['自身免疫异常', '遗传因素', '环境因素', '感染'],
+                suggestions: ['注意关节保暖', '适当锻炼', '避免劳累', '保持心情舒畅'],
+                recommended_drugs: ['甲氨蝶呤', '来氟米特', '布洛芬'],
+                when_to_see_doctor: ['关节肿胀疼痛持续不缓解', '关节活动受限', '出现畸形', '全身症状'],
+                lifestyle_tips: ['规律作息', '均衡饮食', '定期复查', '坚持治疗'],
+                is_mental: false
+            },
+            '强直性脊柱炎': {
+                name: '强直性脊柱炎',
+                description: '强直性脊柱炎是一种慢性炎症性疾病，主要侵犯脊柱和骶髂关节，可能导致脊柱强直。',
+                common_causes: ['遗传因素', '环境因素', '免疫异常'],
+                suggestions: ['坚持锻炼', '保持正确姿势', '睡硬板床', '避免劳累'],
+                recommended_drugs: ['布洛芬', '柳氮磺胺吡啶', '生物制剂'],
+                when_to_see_doctor: ['腰背疼痛持续不缓解', '脊柱活动受限', '关节肿胀', '眼部炎症'],
+                lifestyle_tips: ['定期复查', '坚持康复训练', '戒烟'],
+                is_mental: false
+            },
+            '系统性红斑狼疮': {
+                name: '系统性红斑狼疮',
+                description: '系统性红斑狼疮是一种自身免疫性疾病，可累及多个器官系统，临床表现复杂多样。',
+                common_causes: ['遗传因素', '环境因素', '激素水平', '免疫异常'],
+                suggestions: ['避免日晒', '注意休息', '预防感染', '保持心情舒畅'],
+                recommended_drugs: ['泼尼松', '羟氯喹', '环磷酰胺'],
+                when_to_see_doctor: ['面部红斑', '关节痛', '发热', '乏力', '肾脏受累'],
+                lifestyle_tips: ['严格遵医嘱用药', '定期复查', '避免诱发因素'],
+                is_mental: false
+            },
+            '痛风性关节炎': {
+                name: '痛风性关节炎',
+                description: '痛风性关节炎是由于尿酸盐结晶沉积在关节引起的急性炎症，常表现为关节红肿热痛。',
+                common_causes: ['高尿酸血症', '饮酒', '高嘌呤饮食', '肥胖'],
+                suggestions: ['低嘌呤饮食', '多喝水', '戒酒', '控制体重'],
+                recommended_drugs: ['秋水仙碱', '别嘌醇', '苯溴马隆'],
+                when_to_see_doctor: ['关节剧烈疼痛', '反复发作', '出现痛风石', '肾功能异常'],
+                lifestyle_tips: ['规律运动', '避免受凉', '定期检查尿酸'],
+                is_mental: false
+            },
+            '坐骨神经痛': {
+                name: '坐骨神经痛',
+                description: '坐骨神经痛是沿坐骨神经分布区域的疼痛，常见原因是腰椎间盘突出压迫神经。',
+                common_causes: ['腰椎间盘突出', '腰椎管狭窄', '梨状肌综合征', '创伤'],
+                suggestions: ['卧床休息', '避免久坐久站', '适当锻炼', '腰部保暖'],
+                recommended_drugs: ['布洛芬', '甲钴胺', '甘露醇'],
+                when_to_see_doctor: ['疼痛剧烈无法缓解', '下肢麻木无力', '大小便失禁', '症状持续不改善'],
+                lifestyle_tips: ['保持正确姿势', '加强腰部锻炼', '选择合适床垫'],
+                is_mental: false
+            },
+            '帕金森病': {
+                name: '帕金森病',
+                description: '帕金森病是一种神经系统退行性疾病，主要表现为震颤、肌肉僵硬、运动迟缓等。',
+                common_causes: ['遗传因素', '环境因素', '神经系统老化'],
+                suggestions: ['坚持锻炼', '保持心情舒畅', '规律作息', '均衡饮食'],
+                recommended_drugs: ['左旋多巴', '多巴胺受体激动剂', '金刚烷胺'],
+                when_to_see_doctor: ['出现震颤', '肌肉僵硬', '动作迟缓', '步态异常'],
+                lifestyle_tips: ['多进行脑力活动', '保持社交', '定期复查'],
+                is_mental: false
+            },
+            '癫痫': {
+                name: '癫痫',
+                description: '癫痫是一种神经系统疾病，表现为反复发作的癫痫发作，包括意识丧失、肢体抽搐等。',
+                common_causes: ['遗传因素', '脑部疾病', '外伤', '感染'],
+                suggestions: ['按时服药', '避免诱发因素', '规律作息', '保持心情平稳'],
+                recommended_drugs: ['卡马西平', '丙戊酸钠', '苯妥英钠'],
+                when_to_see_doctor: ['首次发作', '发作频率增加', '药物副作用', '出现持续状态'],
+                lifestyle_tips: ['避免劳累', '不饮酒', '不独自驾车', '随身携带急救卡'],
+                is_mental: false
+            },
+            '偏头痛': {
+                name: '偏头痛',
+                description: '偏头痛是一种常见的原发性头痛，表现为单侧搏动性头痛，常伴有恶心、呕吐、畏光等症状。',
+                common_causes: ['遗传因素', '内分泌因素', '饮食因素', '精神压力'],
+                suggestions: ['避免诱发因素', '保持规律作息', '学会放松', '清淡饮食'],
+                recommended_drugs: ['布洛芬', '对乙酰氨基酚', '曲坦类药物'],
+                when_to_see_doctor: ['头痛频率增加', '疼痛剧烈无法缓解', '伴有异常症状', '药物无效'],
+                lifestyle_tips: ['记录头痛日记', '保持心情舒畅', '规律运动'],
+                is_mental: false
+            },
+            '脑卒中': {
+                name: '脑卒中',
+                description: '脑卒中又称中风，是脑血管疾病的急性发作，包括缺血性和出血性两种类型，需紧急救治。',
+                common_causes: ['高血压', '高血脂', '糖尿病', '吸烟'],
+                suggestions: ['控制基础疾病', '戒烟限酒', '清淡饮食', '适当运动'],
+                recommended_drugs: ['阿司匹林', '氯吡格雷', '他汀类药物'],
+                when_to_see_doctor: ['突发肢体无力', '言语不清', '视物模糊', '剧烈头痛'],
+                lifestyle_tips: ['定期体检', '保持心情舒畅', '避免劳累'],
+                is_mental: false
+            },
+            '冠心病': {
+                name: '冠心病',
+                description: '冠心病是冠状动脉粥样硬化导致心肌缺血缺氧的疾病，常见症状是心绞痛。',
+                common_causes: ['高血压', '高血脂', '糖尿病', '吸烟', '肥胖'],
+                suggestions: ['低盐低脂饮食', '戒烟限酒', '适当运动', '控制体重'],
+                recommended_drugs: ['阿司匹林', '硝酸甘油', '他汀类药物'],
+                when_to_see_doctor: ['胸闷胸痛', '心悸气短', '头晕乏力', '夜间憋醒'],
+                lifestyle_tips: ['规律作息', '保持心情平稳', '定期复查'],
+                is_mental: false
+            },
+            '心肌梗死': {
+                name: '心肌梗死',
+                description: '心肌梗死是冠状动脉完全堵塞导致心肌缺血坏死的严重疾病，属于急症，需立即就医。',
+                common_causes: ['冠状动脉粥样硬化', '血栓形成', '过度劳累', '情绪激动'],
+                suggestions: ['控制基础疾病', '避免劳累', '保持心情平稳', '戒烟限酒'],
+                recommended_drugs: ['阿司匹林', '替格瑞洛', '肝素'],
+                when_to_see_doctor: ['剧烈胸痛持续不缓解', '出冷汗', '呼吸困难', '恶心呕吐'],
+                lifestyle_tips: ['定期体检', '随身携带急救药物', '学会心肺复苏'],
+                is_mental: false
+            },
+            '心力衰竭': {
+                name: '心力衰竭',
+                description: '心力衰竭是心脏功能下降，无法有效地将血液泵送到全身的疾病，是各种心脏疾病的严重阶段。',
+                common_causes: ['冠心病', '高血压', '心肌病', '心脏瓣膜病'],
+                suggestions: ['低盐饮食', '控制饮水量', '避免劳累', '预防感染'],
+                recommended_drugs: ['利尿剂', 'ACEI', 'β受体阻滞剂', '地高辛'],
+                when_to_see_doctor: ['呼吸困难', '水肿', '乏力', '夜间憋醒'],
+                lifestyle_tips: ['规律作息', '遵医嘱服药', '定期复查'],
+                is_mental: false
+            },
+            '心律失常': {
+                name: '心律失常',
+                description: '心律失常是心脏跳动的频率、节律、起源部位等发生异常，可能影响心脏泵血功能。',
+                common_causes: ['冠心病', '心肌病', '电解质紊乱', '药物影响'],
+                suggestions: ['避免劳累', '保持心情平稳', '戒烟限酒', '避免刺激性物质'],
+                recommended_drugs: ['美托洛尔', '胺碘酮', '普罗帕酮'],
+                when_to_see_doctor: ['心悸频繁发作', '头晕晕厥', '胸闷气短', '脉搏不规律'],
+                lifestyle_tips: ['规律作息', '适当运动', '定期心电图检查'],
+                is_mental: false
+            },
+            '高脂血症': {
+                name: '高脂血症',
+                description: '高脂血症是血液中胆固醇、甘油三酯等脂质水平过高的疾病，是心血管疾病的重要危险因素。',
+                common_causes: ['饮食不当', '肥胖', '遗传因素', '缺乏运动'],
+                suggestions: ['低脂饮食', '控制体重', '适当运动', '戒烟限酒'],
+                recommended_drugs: ['他汀类药物', '贝特类药物', '烟酸'],
+                when_to_see_doctor: ['血脂持续升高', '出现黄色瘤', '合并其他心血管危险因素'],
+                lifestyle_tips: ['定期体检', '多吃蔬菜水果', '规律作息'],
+                is_mental: false
+            },
+            '哮喘': {
+                name: '哮喘',
+                description: '哮喘是一种慢性气道炎症性疾病，表现为反复发作的喘息、气急、胸闷或咳嗽。',
+                common_causes: ['遗传因素', '过敏原', '环境因素', '呼吸道感染'],
+                suggestions: ['避免过敏原', '规律用药', '预防感冒', '适当运动'],
+                recommended_drugs: ['沙丁胺醇', '布地奈德', '孟鲁司特'],
+                when_to_see_doctor: ['哮喘频繁发作', '用药后症状不缓解', '出现呼吸困难', '需要急诊'],
+                lifestyle_tips: ['随身携带急救药物', '定期复查', '学会正确使用吸入器'],
+                is_mental: false
+            },
+            '慢性阻塞性肺疾病': {
+                name: '慢阻肺',
+                description: '慢性阻塞性肺疾病是一种慢性气道疾病，主要表现为持续性气流受限，常见于长期吸烟者。',
+                common_causes: ['吸烟', '空气污染', '职业暴露', '遗传因素'],
+                suggestions: ['戒烟', '避免空气污染', '适当锻炼', '预防感冒'],
+                recommended_drugs: ['支气管扩张剂', '糖皮质激素', '祛痰药'],
+                when_to_see_doctor: ['咳嗽咳痰加重', '呼吸困难', '发热', '出现发绀'],
+                lifestyle_tips: ['坚持肺康复训练', '接种流感疫苗', '定期复查肺功能'],
+                is_mental: false
+            },
+            '肺炎': {
+                name: '肺炎',
+                description: '肺炎是肺部的感染性疾病，常见症状包括发热、咳嗽、咳痰、胸痛等。',
+                common_causes: ['细菌感染', '病毒感染', '真菌感染', '免疫力下降'],
+                suggestions: ['多喝水', '注意休息', '清淡饮食', '保持室内通风'],
+                recommended_drugs: ['阿莫西林', '头孢类抗生素', '抗病毒药物'],
+                when_to_see_doctor: ['高热不退', '咳嗽咳痰加重', '呼吸困难', '胸痛'],
+                lifestyle_tips: ['接种肺炎疫苗', '勤洗手', '避免接触感染者'],
+                is_mental: false
+            },
+            '肺结核': {
+                name: '肺结核',
+                description: '肺结核是由结核分枝杆菌引起的慢性传染病，主要侵犯肺部，也可累及全身。',
+                common_causes: ['结核分枝杆菌感染', '免疫力下降', '密切接触感染者'],
+                suggestions: ['及时治疗', '注意休息', '加强营养', '避免传染他人'],
+                recommended_drugs: ['异烟肼', '利福平', '乙胺丁醇', '吡嗪酰胺'],
+                when_to_see_doctor: ['咳嗽持续超过2周', '低热盗汗', '体重下降', '咯血'],
+                lifestyle_tips: ['接种卡介苗', '定期体检', '保持室内通风'],
+                is_mental: false
+            },
+            '贫血': {
+                name: '贫血',
+                description: '贫血是指血液中红细胞数量或血红蛋白含量低于正常水平，常见症状是乏力、头晕、面色苍白。',
+                common_causes: ['铁摄入不足', '维生素B12缺乏', '失血过多', '骨髓疾病'],
+                suggestions: ['均衡饮食', '补充铁剂', '多吃富含维生素C的食物', '避免劳累'],
+                recommended_drugs: ['硫酸亚铁', '富马酸亚铁', '维生素B12'],
+                when_to_see_doctor: ['乏力明显', '头晕心悸', '面色苍白', '月经量过多'],
+                lifestyle_tips: ['多吃含铁食物', '定期复查血常规', '治疗原发病'],
+                is_mental: false
+            },
+            '白血病': {
+                name: '白血病',
+                description: '白血病是造血系统的恶性肿瘤，表现为异常白细胞增生，影响正常造血功能。',
+                common_causes: ['遗传因素', '环境因素', '病毒感染', '放射线暴露'],
+                suggestions: ['及时就医', '积极治疗', '注意休息', '预防感染'],
+                recommended_drugs: ['化疗药物', '靶向药物', '免疫抑制剂'],
+                when_to_see_doctor: ['不明原因发热', '乏力出血', '淋巴结肿大', '骨骼疼痛'],
+                lifestyle_tips: ['保持乐观心态', '加强营养', '定期复查'],
+                is_mental: false
+            },
+            '淋巴瘤': {
+                name: '淋巴瘤',
+                description: '淋巴瘤是起源于淋巴系统的恶性肿瘤，表现为淋巴结肿大、发热、盗汗、体重下降等。',
+                common_causes: ['遗传因素', '病毒感染', '免疫缺陷', '环境因素'],
+                suggestions: ['及时诊断', '积极治疗', '注意休息', '加强营养'],
+                recommended_drugs: ['化疗药物', '靶向药物', '免疫治疗'],
+                when_to_see_doctor: ['无痛性淋巴结肿大', '不明原因发热', '体重下降', '夜间盗汗'],
+                lifestyle_tips: ['保持心情舒畅', '适当锻炼', '定期复查'],
+                is_mental: false
+            },
+            '糖尿病肾病': {
+                name: '糖尿病肾病',
+                description: '糖尿病肾病是糖尿病的严重并发症，表现为蛋白尿、水肿、肾功能下降。',
+                common_causes: ['长期高血糖', '高血压', '高血脂', '遗传因素'],
+                suggestions: ['控制血糖', '控制血压', '低盐饮食', '避免劳累'],
+                recommended_drugs: ['降糖药', '降压药', 'ACEI/ARB'],
+                when_to_see_doctor: ['出现蛋白尿', '水肿', '肾功能异常', '血压升高'],
+                lifestyle_tips: ['定期检查肾功能', '控制体重', '戒烟限酒'],
+                is_mental: false
+            },
+            '视网膜病变': {
+                name: '糖尿病视网膜病变',
+                description: '糖尿病视网膜病变是糖尿病的眼部并发症，可能导致视力下降甚至失明。',
+                common_causes: ['长期高血糖', '高血压', '高血脂', '病程长'],
+                suggestions: ['控制血糖', '定期眼科检查', '控制血压血脂', '戒烟'],
+                recommended_drugs: [],
+                when_to_see_doctor: ['视力下降', '视物模糊', '眼前有黑影', '视物变形'],
+                lifestyle_tips: ['定期眼底检查', '保持血糖稳定', '避免用眼过度'],
+                is_mental: false
+            },
+            '带状疱疹': {
+                name: '带状疱疹',
+                description: '带状疱疹是由水痘-带状疱疹病毒引起的疾病，表现为沿神经分布的疼痛和疱疹。',
+                common_causes: ['病毒再激活', '免疫力下降', '劳累', '精神压力'],
+                suggestions: ['及时治疗', '保持皮肤清洁', '避免搔抓', '注意休息'],
+                recommended_drugs: ['阿昔洛韦', '伐昔洛韦', '甲钴胺'],
+                when_to_see_doctor: ['出现疼痛皮疹', '疼痛剧烈', '皮疹扩散', '眼部受累'],
+                lifestyle_tips: ['接种疫苗', '增强免疫力', '避免劳累'],
+                is_mental: false
+            },
+            '湿疹': {
+                name: '湿疹',
+                description: '湿疹是一种常见的皮肤炎症性疾病，表现为皮肤红斑、丘疹、水疱、瘙痒等。',
+                common_causes: ['遗传因素', '过敏原', '环境因素', '皮肤屏障功能受损'],
+                suggestions: ['避免过敏原', '保持皮肤湿润', '避免搔抓', '清淡饮食'],
+                recommended_drugs: ['糖皮质激素软膏', '炉甘石洗剂', '抗组胺药'],
+                when_to_see_doctor: ['皮疹严重', '瘙痒剧烈', '继发感染', '反复发作'],
+                lifestyle_tips: ['穿棉质衣物', '避免热水烫洗', '使用温和护肤品'],
+                is_mental: false
+            },
+            '银屑病': {
+                name: '银屑病',
+                description: '银屑病是一种慢性炎症性皮肤病，表现为红色斑块、银白色鳞屑，伴有瘙痒。',
+                common_causes: ['遗传因素', '免疫异常', '环境因素', '精神压力'],
+                suggestions: ['保持皮肤湿润', '避免搔抓', '避免外伤', '保持心情舒畅'],
+                recommended_drugs: ['糖皮质激素', '维生素D3衍生物', '免疫抑制剂'],
+                when_to_see_doctor: ['皮疹广泛', '瘙痒剧烈', '关节受累', '治疗效果不佳'],
+                lifestyle_tips: ['避免饮酒', '避免辛辣刺激', '规律作息'],
+                is_mental: false
+            },
+            '痤疮': {
+                name: '痤疮',
+                description: '痤疮是一种常见的毛囊皮脂腺慢性炎症性疾病，主要发生在青春期，表现为粉刺、丘疹、脓疱等。',
+                common_causes: ['雄激素水平升高', '皮脂分泌过多', '细菌感染', '遗传因素'],
+                suggestions: ['保持皮肤清洁', '避免挤压', '清淡饮食', '规律作息'],
+                recommended_drugs: ['阿达帕林', '过氧化苯甲酰', '抗生素'],
+                when_to_see_doctor: ['痤疮严重', '反复发作', '留下疤痕', '伴有囊肿'],
+                lifestyle_tips: ['少吃甜食', '避免熬夜', '保持心情舒畅'],
+                is_mental: false
+            },
+            '玫瑰痤疮': {
+                name: '玫瑰痤疮',
+                description: '玫瑰痤疮是一种好发于面部的慢性炎症性皮肤病，表现为面部潮红、毛细血管扩张、丘疹脓疱等。',
+                common_causes: ['遗传因素', '神经血管功能异常', '微生物感染', '紫外线照射'],
+                suggestions: ['避免日晒', '避免过热过冷刺激', '清淡饮食', '保持心情平稳'],
+                recommended_drugs: ['甲硝唑', '壬二酸', 'β受体阻滞剂'],
+                when_to_see_doctor: ['面部潮红持续', '丘疹脓疱增多', '眼部受累', '治疗效果不佳'],
+                lifestyle_tips: ['使用温和护肤品', '避免辛辣刺激', '规律作息'],
+                is_mental: false
+            },
+            '斑秃': {
+                name: '斑秃',
+                description: '斑秃是一种自身免疫性疾病，表现为突然发生的局限性脱发，边界清楚。',
+                common_causes: ['遗传因素', '自身免疫', '精神压力', '感染'],
+                suggestions: ['保持心情舒畅', '避免劳累', '均衡饮食', '避免搔抓'],
+                recommended_drugs: ['米诺地尔', '糖皮质激素', '免疫调节剂'],
+                when_to_see_doctor: ['脱发面积扩大', '反复发作', '全秃或普秃', '伴有其他自身免疫疾病'],
+                lifestyle_tips: ['规律作息', '减轻压力', '适当锻炼'],
+                is_mental: false
+            },
+            '脂溢性皮炎': {
+                name: '脂溢性皮炎',
+                description: '脂溢性皮炎是一种常见的慢性炎症性皮肤病，好发于皮脂腺丰富部位，表现为红斑、油腻鳞屑。',
+                common_causes: ['马拉色菌感染', '皮脂分泌过多', '免疫功能失调', '精神因素'],
+                suggestions: ['保持皮肤清洁', '避免搔抓', '清淡饮食', '规律作息'],
+                recommended_drugs: ['酮康唑', '二硫化硒', '糖皮质激素'],
+                when_to_see_doctor: ['皮疹严重', '瘙痒剧烈', '反复发作', '继发感染'],
+                lifestyle_tips: ['少吃油腻甜食', '避免熬夜', '保持心情舒畅'],
+                is_mental: false
+            },
+            '角膜炎': {
+                name: '角膜炎',
+                description: '角膜炎是角膜的炎症性疾病，表现为眼痛、畏光、流泪、视力下降等。',
+                common_causes: ['细菌感染', '病毒感染', '真菌感染', '外伤'],
+                suggestions: ['注意眼部卫生', '避免揉眼', '戴隐形眼镜者注意清洁', '避免外伤'],
+                recommended_drugs: ['抗生素滴眼液', '抗病毒滴眼液', '抗真菌滴眼液'],
+                when_to_see_doctor: ['眼痛明显', '视力下降', '眼部分泌物增多', '角膜溃疡'],
+                lifestyle_tips: ['定期检查眼睛', '避免长时间用眼', '正确使用滴眼液'],
+                is_mental: false
+            },
+            '结膜炎': {
+                name: '结膜炎',
+                description: '结膜炎是结膜的炎症性疾病，表现为结膜充血、分泌物增多、异物感等。',
+                common_causes: ['细菌感染', '病毒感染', '过敏', '环境刺激'],
+                suggestions: ['注意眼部卫生', '避免揉眼', '避免接触过敏原', '保持室内通风'],
+                recommended_drugs: ['抗生素滴眼液', '抗病毒滴眼液', '抗过敏滴眼液'],
+                when_to_see_doctor: ['症状持续不缓解', '视力下降', '眼痛明显', '分泌物异常'],
+                lifestyle_tips: ['勤洗手', '避免共用毛巾', '戴隐形眼镜者注意清洁'],
+                is_mental: false
+            },
+            '麦粒肿': {
+                name: '麦粒肿',
+                description: '麦粒肿是眼睑腺体的急性化脓性炎症，表现为眼睑红肿、疼痛，可形成脓点。',
+                common_causes: ['细菌感染', '用眼卫生差', '免疫力下降', '眼部疲劳'],
+                suggestions: ['注意眼部卫生', '避免揉眼', '热敷', '避免熬夜'],
+                recommended_drugs: ['抗生素滴眼液', '抗生素眼膏', '口服抗生素'],
+                when_to_see_doctor: ['红肿疼痛剧烈', '形成脓肿', '反复发作', '伴有发热'],
+                lifestyle_tips: ['勤洗手', '避免用眼过度', '均衡饮食'],
+                is_mental: false
+            },
+            '白内障': {
+                name: '白内障',
+                description: '白内障是晶状体混浊导致的视力下降，常见于老年人，是全球首位致盲眼病。',
+                common_causes: ['年龄增长', '紫外线照射', '糖尿病', '外伤'],
+                suggestions: ['避免强光照射', '控制血糖', '定期检查眼睛', '避免外伤'],
+                recommended_drugs: ['吡诺克辛滴眼液', '谷胱甘肽滴眼液'],
+                when_to_see_doctor: ['视力明显下降', '视物模糊', '重影', '影响日常生活'],
+                lifestyle_tips: ['佩戴太阳镜', '控制基础疾病', '定期眼部检查'],
+                is_mental: false
+            },
+            '青光眼': {
+                name: '青光眼',
+                description: '青光眼是一种以视神经损害和视野缺损为特征的眼病，眼压升高是主要危险因素。',
+                common_causes: ['眼压升高', '遗传因素', '年龄增长', '眼部结构异常'],
+                suggestions: ['定期检查眼压', '避免情绪激动', '避免过度用眼', '遵医嘱用药'],
+                recommended_drugs: ['毛果芸香碱', '噻吗洛尔', '布林佐胺'],
+                when_to_see_doctor: ['眼痛头痛', '视力下降', '视野缺损', '眼压升高'],
+                lifestyle_tips: ['定期眼部检查', '保持心情平稳', '避免一次性大量饮水'],
+                is_mental: false
+            },
+            '中耳炎': {
+                name: '中耳炎',
+                description: '中耳炎是中耳腔的炎症性疾病，常见于儿童，表现为耳痛、听力下降、耳鸣等。',
+                common_causes: ['细菌感染', '病毒感染', '咽鼓管功能障碍', '上呼吸道感染'],
+                suggestions: ['预防感冒', '避免污水入耳', '正确擤鼻涕', '避免外伤'],
+                recommended_drugs: ['抗生素', '黏液溶解剂', '鼻用减充血剂'],
+                when_to_see_doctor: ['耳痛明显', '发热', '耳道流脓', '听力下降'],
+                lifestyle_tips: ['加强锻炼', '预防感冒', '定期体检'],
+                is_mental: false
+            },
+            '鼻窦炎': {
+                name: '鼻窦炎',
+                description: '鼻窦炎是鼻窦黏膜的炎症性疾病，表现为鼻塞、流涕、头痛、面部压痛等。',
+                common_causes: ['细菌感染', '病毒感染', '过敏', '鼻腔结构异常'],
+                suggestions: ['保持鼻腔通畅', '生理盐水洗鼻', '避免过敏原', '预防感冒'],
+                recommended_drugs: ['抗生素', '鼻用激素', '黏液溶解剂'],
+                when_to_see_doctor: ['症状持续不缓解', '头痛剧烈', '发热', '眼眶疼痛'],
+                lifestyle_tips: ['加强锻炼', '预防感冒', '正确擤鼻涕'],
+                is_mental: false
+            },
+            '扁桃体炎': {
+                name: '扁桃体炎',
+                description: '扁桃体炎是扁桃体的炎症性疾病，表现为咽痛、发热、扁桃体肿大等。',
+                common_causes: ['细菌感染', '病毒感染', '免疫力下降', '劳累'],
+                suggestions: ['注意休息', '多喝水', '清淡饮食', '避免劳累'],
+                recommended_drugs: ['抗生素', '清热解毒中成药', '含漱液'],
+                when_to_see_doctor: ['高热不退', '咽痛剧烈', '呼吸困难', '反复发作'],
+                lifestyle_tips: ['加强锻炼', '预防感冒', '均衡饮食'],
+                is_mental: false
+            },
+            '咽喉炎': {
+                name: '咽喉炎',
+                description: '咽喉炎是咽喉部黏膜的炎症性疾病，表现为咽干、咽痛、声音嘶哑等。',
+                common_causes: ['病毒感染', '细菌感染', '用嗓过度', '环境因素'],
+                suggestions: ['多喝水', '避免用嗓过度', '清淡饮食', '保持室内湿润'],
+                recommended_drugs: ['清热解毒中成药', '含片', '雾化吸入'],
+                when_to_see_doctor: ['声音嘶哑持续', '咽痛剧烈', '呼吸困难', '伴有发热'],
+                lifestyle_tips: ['避免吸烟饮酒', '避免辛辣刺激', '规律作息'],
+                is_mental: false
+            },
+            '牙周病': {
+                name: '牙周病',
+                description: '牙周病是牙齿周围组织的慢性炎症性疾病，包括牙龈炎和牙周炎，是成年人牙齿脱落的主要原因。',
+                common_causes: ['牙菌斑', '牙结石', '不良口腔卫生', '吸烟'],
+                suggestions: ['正确刷牙', '使用牙线', '定期洗牙', '戒烟'],
+                recommended_drugs: ['甲硝唑', '阿莫西林', '漱口水'],
+                when_to_see_doctor: ['牙龈出血', '牙龈红肿', '牙齿松动', '口臭'],
+                lifestyle_tips: ['保持口腔卫生', '定期口腔检查', '均衡饮食'],
+                is_mental: false
+            },
+            '龋齿': {
+                name: '龋齿',
+                description: '龋齿是牙齿硬组织被细菌破坏的疾病，表现为牙齿表面出现黑洞、缺损，可引起疼痛。',
+                common_causes: ['口腔卫生差', '甜食摄入过多', '细菌感染', '牙齿结构异常'],
+                suggestions: ['正确刷牙', '少吃甜食', '定期口腔检查', '使用含氟牙膏'],
+                recommended_drugs: [],
+                when_to_see_doctor: ['牙齿疼痛', '牙齿有洞', '食物嵌塞', '牙齿敏感'],
+                lifestyle_tips: ['保持口腔卫生', '定期洗牙', '均衡饮食'],
+                is_mental: false
+            },
+            '牙髓炎': {
+                name: '牙髓炎',
+                description: '牙髓炎是牙髓组织的炎症性疾病，表现为剧烈牙痛，尤其是夜间痛、冷热刺激痛。',
+                common_causes: ['龋齿', '牙齿外伤', '磨损', '牙周病'],
+                suggestions: ['及时治疗', '避免冷热刺激', '保持口腔卫生', '避免咀嚼硬物'],
+                recommended_drugs: ['布洛芬', '对乙酰氨基酚'],
+                when_to_see_doctor: ['剧烈牙痛', '夜间痛', '冷热刺激痛', '牙齿松动'],
+                lifestyle_tips: ['定期口腔检查', '及时治疗龋齿', '避免外伤'],
+                is_mental: false
+            },
+            '偏头痛': {
+                name: '偏头痛',
+                description: '偏头痛是一种常见的原发性头痛，表现为单侧搏动性头痛，常伴有恶心、呕吐、畏光等症状。',
+                common_causes: ['遗传因素', '内分泌因素', '饮食因素', '精神压力'],
+                suggestions: ['避免诱发因素', '保持规律作息', '学会放松', '清淡饮食'],
+                recommended_drugs: ['布洛芬', '对乙酰氨基酚', '曲坦类药物'],
+                when_to_see_doctor: ['头痛频率增加', '疼痛剧烈无法缓解', '伴有异常症状', '药物无效'],
+                lifestyle_tips: ['记录头痛日记', '保持心情舒畅', '规律运动'],
+                is_mental: false
+            },
+            '紧张性头痛': {
+                name: '紧张性头痛',
+                description: '紧张性头痛是最常见的原发性头痛，表现为双侧头部紧箍样或压迫性疼痛。',
+                common_causes: ['精神压力', '焦虑', '疲劳', '颈部肌肉紧张'],
+                suggestions: ['放松心情', '适当休息', '颈部按摩', '规律作息'],
+                recommended_drugs: ['布洛芬', '对乙酰氨基酚', '肌肉松弛剂'],
+                when_to_see_doctor: ['头痛持续不缓解', '疼痛剧烈', '伴有其他症状', '影响生活'],
+                lifestyle_tips: ['学会放松技巧', '保持良好姿势', '适当运动'],
+                is_mental: false
+            },
+            '焦虑症': {
+                name: '焦虑症',
+                description: '亲爱的朋友，焦虑症是一种常见的心理健康问题。您不是一个人在面对，很多人都经历过类似的困扰。请相信，这是可以被理解和帮助的。',
+                common_causes: ['遗传因素', '环境压力', '思维模式', '生活经历'],
+                suggestions: ['深呼吸练习', '正念冥想', '规律运动', '寻求支持'],
+                recommended_drugs: [],
+                when_to_see_doctor: ['焦虑持续超过2周', '严重影响日常生活', '出现惊恐发作', '伴有躯体症状'],
+                lifestyle_tips: ['保持规律作息', '培养兴趣爱好', '学会说"不"', '寻求专业帮助'],
+                is_mental: true,
+                warm_message: '请记住，焦虑不是您的错，也不是软弱的表现。您愿意面对它，已经非常勇敢了。每一步小小的进步都值得庆祝 🌟'
+            },
+            '强迫症': {
+                name: '强迫症',
+                description: '朋友，强迫症是一种常见的心理障碍，表现为反复出现的强迫思维和强迫行为。请不要自责，这是一种需要理解和帮助的疾病。',
+                common_causes: ['遗传因素', '大脑结构异常', '环境因素', '心理因素'],
+                suggestions: ['认知行为疗法', '正念训练', '规律运动', '寻求专业帮助'],
+                recommended_drugs: [],
+                when_to_see_doctor: ['强迫症状持续', '影响日常生活', '引起明显痛苦', '自我调节无效'],
+                lifestyle_tips: ['接纳自己', '不要对抗症状', '逐步暴露', '保持耐心'],
+                is_mental: true,
+                warm_message: '请记住，您不是一个人在战斗。强迫症可以通过专业治疗得到有效管理。您值得拥有平静的生活 💫'
+            },
+            '创伤后应激障碍': {
+                name: '创伤后应激障碍',
+                description: '亲爱的朋友，如果您经历过创伤事件并感到痛苦，请知道您的感受是正常的反应。创伤后的恢复需要时间和耐心。',
+                common_causes: ['经历创伤事件', '目睹创伤事件', '长期处于压力环境'],
+                suggestions: ['寻求专业帮助', '建立安全环境', '逐步面对', '自我关怀'],
+                recommended_drugs: [],
+                when_to_see_doctor: ['闪回频繁', '回避行为明显', '情绪麻木', '睡眠障碍'],
+                lifestyle_tips: ['给自己时间', '寻找支持系统', '练习放松', '关注当下'],
+                is_mental: true,
+                warm_message: '您已经非常坚强地走到了现在。请允许自己慢慢康复，每一步都是成长。您值得被温柔对待 ❤️'
+            },
+            '社交焦虑': {
+                name: '社交焦虑',
+                description: '朋友，社交焦虑是很多人都会有的感受。在社交场合感到紧张、不自在是很常见的，请不要因此而责怪自己。',
+                common_causes: ['遗传因素', '成长经历', '认知偏差', '社交技能不足'],
+                suggestions: ['逐步暴露', '认知重构', '社交技能训练', '放松练习'],
+                recommended_drugs: [],
+                when_to_see_doctor: ['社交回避明显', '影响工作生活', '引起严重焦虑', '自我调节无效'],
+                lifestyle_tips: ['从小事开始', '关注他人而非自己', '接纳不完美', '奖励自己'],
+                is_mental: true,
+                warm_message: '请记住，大多数人都在关注自己的表现，而不是评判您。您的存在本身就是有价值的，不需要完美表现 ✨'
+            },
+            '双相情感障碍': {
+                name: '双相情感障碍',
+                description: '亲爱的朋友，双相情感障碍是一种可以有效管理的疾病。理解自己的情绪变化，学会应对，您可以过上充实的生活。',
+                common_causes: ['遗传因素', '大脑化学物质失衡', '环境触发'],
+                suggestions: ['规律作息', '识别预警信号', '坚持治疗', '建立支持系统'],
+                recommended_drugs: [],
+                when_to_see_doctor: ['情绪波动明显', '影响日常生活', '出现极端情绪', '有自我伤害念头'],
+                lifestyle_tips: ['保持稳定节奏', '避免滥用药物', '学会情绪管理', '定期复查'],
+                is_mental: true,
+                warm_message: '您不是一个人。很多人都在与类似的挑战作斗争并取得了成功。坚持治疗，相信自己，您可以掌控自己的生活 💪'
+            },
+            '进食障碍': {
+                name: '进食障碍',
+                description: '朋友，进食障碍是一种严重的心理健康问题，需要专业的理解和支持。请不要独自承受，寻求帮助是勇敢和负责任的选择。',
+                common_causes: ['社会文化因素', '心理因素', '家庭因素', '遗传因素'],
+                suggestions: ['寻求专业治疗', '建立健康饮食观念', '关注身体感受', '培养积极自我形象'],
+                recommended_drugs: [],
+                when_to_see_doctor: ['体重明显变化', '进食模式异常', '身体不适', '情绪困扰'],
+                lifestyle_tips: ['关注健康而非体型', '与食物建立健康关系', '接纳自己的身体', '寻找支持'],
+                is_mental: true,
+                warm_message: '您的价值不取决于体重或外貌。健康和快乐比数字更重要。请善待自己，您值得拥有健康的生活 💕'
+            },
+            '注意力缺陷多动障碍': {
+                name: '注意力缺陷多动障碍',
+                description: '朋友，ADHD不是性格缺陷，而是一种神经发育障碍。理解自己的特点，学会管理，可以发挥独特的优势。',
+                common_causes: ['遗传因素', '大脑发育差异', '环境因素'],
+                suggestions: ['结构化生活', '时间管理', '适当运动', '寻求专业帮助'],
+                recommended_drugs: [],
+                when_to_see_doctor: ['注意力不集中影响生活', '多动冲动明显', '学习工作困难', '情绪困扰'],
+                lifestyle_tips: ['找到自己的节奏', '利用优势', '练习正念', '建立支持网络'],
+                is_mental: true,
+                warm_message: 'ADHD不是障碍，而是一种不同的大脑运作方式。很多成功人士都有ADHD，您也可以找到适合自己的方式闪耀 ✨'
+            }
+        };
+
+        const drugList = [
+            { name: '布洛芬', category: '解热镇痛药', description: '用于缓解轻至中度疼痛如头痛、关节痛，也用于普通感冒或流行性感冒引起的发热。', usage: '口服，成人一次1-2片，一日3次。', precautions: '对胃肠道有刺激，建议饭后服用。' },
+            { name: '对乙酰氨基酚', category: '解热镇痛药', description: '用于缓解轻至中度疼痛，也用于退热。', usage: '口服，成人一次1-2片，若持续发热可间隔4-6小时重复用药。', precautions: '避免过量服用，肝肾功能不全者慎用。' },
+            { name: '双氯芬酸钠', category: '解热镇痛药', description: '用于类风湿关节炎、骨关节炎等各种关节炎的关节肿痛症状。', usage: '口服，成人一次25mg，一日3次。', precautions: '胃肠道溃疡患者禁用。' },
+            { name: '氨溴索', category: '止咳药', description: '用于急、慢性呼吸道疾病引起的痰液粘稠、咳痰困难。', usage: '口服，成人一次1片，一日3次，饭后服。', precautions: '应避免与中枢性镇咳药同时使用。' },
+            { name: '右美沙芬', category: '止咳药', description: '用于干咳，包括上呼吸道感染、支气管炎等引起的咳嗽。', usage: '口服，成人一次15-30mg，一日3-4次。', precautions: '痰多患者慎用。' },
+            { name: '蒙脱石散', category: '消化系统药物', description: '用于成人及儿童急、慢性腹泻。', usage: '口服，成人一次1袋，一日3次。', precautions: '可能影响其他药物的吸收，建议间隔一段时间服用。' },
+            { name: '奥美拉唑', category: '消化系统药物', description: '用于胃溃疡、十二指肠溃疡、反流性食管炎等。', usage: '口服，晨起吞服，一次20mg，一日1次。', precautions: '长期使用可能影响维生素B12吸收。' },
+            { name: '铝碳酸镁', category: '消化系统药物', description: '用于慢性胃炎；与胃酸有关的胃部不适症状。', usage: '口服，一次1-2片，一日3次，饭后1-2小时服用。', precautions: '可能导致便秘、口干等不良反应。' },
+            { name: '多潘立酮', category: '消化系统药物', description: '用于消化不良、腹胀、嗳气、恶心、呕吐等。', usage: '口服，成人一次10mg，一日3次，饭前15-30分钟服用。', precautions: '心脏病患者慎用。' },
+            { name: '复方氨酚烷胺', category: '感冒药', description: '用于缓解普通感冒及流行性感冒引起的发热、头痛、四肢酸痛等症状。', usage: '口服，成人一次1片，一日2次。', precautions: '服用期间不得饮酒或含酒精的饮料。' },
+            { name: '连花清瘟', category: '中成药', description: '清瘟解毒，宣肺泄热。用于治疗流行性感冒属热毒袭肺证。', usage: '口服，一次4粒，一日3次。', precautions: '忌烟酒、辛辣食物。' },
+            { name: '板蓝根颗粒', category: '中成药', description: '清热解毒，凉血利咽。用于肺胃热盛所致的咽喉肿痛。', usage: '开水冲服，一次5-10克，一日3-4次。', precautions: '忌烟酒、辛辣、鱼腥食物。' },
+            { name: '氯雷他定', category: '抗过敏药', description: '用于缓解过敏性鼻炎有关的症状，也用于缓解慢性特发性荨麻疹的相关症状。', usage: '口服，成人及12岁以上儿童，一日1次，一次1片。', precautions: '可能引起嗜睡，驾驶或操作机器时慎用。' },
+            { name: '西替利嗪', category: '抗过敏药', description: '用于缓解过敏性鼻炎、荨麻疹、瘙痒性皮肤病等症状。', usage: '口服，成人及12岁以上儿童，一日1次，一次1片。', precautions: '肾功能不全者慎用。' },
+            { name: '糠酸莫米松', category: '抗过敏药', description: '用于治疗过敏性鼻炎、哮喘等。', usage: '鼻腔喷雾，成人及12岁以上儿童，每鼻孔2喷，一日1次。', precautions: '长期使用可能导致鼻腔干燥。' },
+            { name: '炉甘石洗剂', category: '外用药', description: '用于急性瘙痒性皮肤病，如湿疹、痱子等。', usage: '外用，涂搽患处，一日2-3次。', precautions: '避免接触眼睛和其他黏膜。' },
+            { name: '碘伏', category: '外用药', description: '用于皮肤消毒，如手术前皮肤消毒、伤口消毒等。', usage: '外用，用棉签蘸取少量，由中心向外周涂搽。', precautions: '对碘过敏者禁用。' },
+            { name: '硝苯地平', category: '心血管药物', description: '用于高血压、心绞痛的治疗。', usage: '口服，成人一次10mg，一日3次。', precautions: '低血压患者慎用。' },
+            { name: '氨氯地平', category: '心血管药物', description: '用于高血压、慢性稳定性心绞痛的治疗。', usage: '口服，成人一次5mg，一日1次。', precautions: '肝功能不全者慎用。' },
+            { name: '厄贝沙坦', category: '心血管药物', description: '用于治疗高血压。', usage: '口服，成人一次150mg，一日1次。', precautions: '肾功能不全者慎用。' },
+            { name: '二甲双胍', category: '降糖药', description: '用于2型糖尿病的治疗。', usage: '口服，成人一次500mg，一日3次，饭后服用。', precautions: '肾功能不全者禁用。' },
+            { name: '格列齐特', category: '降糖药', description: '用于2型糖尿病的治疗。', usage: '口服，成人一次80mg，一日1-2次。', precautions: '低血糖患者禁用。' },
+            { name: '甲钴胺', category: '维生素类', description: '用于治疗周围神经病。', usage: '口服，成人一次500μg，一日3次。', precautions: '过敏者禁用。' },
+            { name: '维生素C', category: '维生素类', description: '用于预防和治疗坏血病，也用于各种急慢性传染性疾病及紫癜等的辅助治疗。', usage: '口服，成人一次1片，一日1-2次。', precautions: '不宜过量服用。' },
+            { name: '益生菌', category: '消化系统药物', description: '用于调节肠道菌群，改善肠道健康。', usage: '口服，具体用量请参照说明书。', precautions: '需在医生指导下使用。' }
+        ];
+
+        const hospitalList = [
+            { name: '山东大学齐鲁医院', type: '三甲综合', address: '济南市历下区文化西路107号', phone: '0531-82169114', rating: 4.9, lat: 36.6572, lng: 117.0326, features: '心血管内科、神经内科、妇产科' },
+            { name: '山东省立医院', type: '三甲综合', address: '济南市槐荫区经五纬七路324号', phone: '0531-87938911', rating: 4.8, lat: 36.6508, lng: 116.9822, features: '内分泌科、骨科、呼吸内科' },
+            { name: '济南市中心医院', type: '三甲综合', address: '济南市历下区解放路105号', phone: '0531-85695114', rating: 4.7, lat: 36.6682, lng: 117.0486, features: '消化内科、皮肤科、眼科' },
+            { name: '山东中医药大学附属医院', type: '三甲中医', address: '济南市历下区文化西路42号', phone: '0531-82950414', rating: 4.6, lat: 36.6592, lng: 117.0276, features: '中医内科、针灸科、推拿科' },
+            { name: '济南市第四人民医院', type: '三甲综合', address: '济南市天桥区师范路50号', phone: '0531-81313114', rating: 4.5, lat: 36.6812, lng: 116.9636, features: '肿瘤科、心血管内科、神经外科' },
+            { name: '济南市妇幼保健院', type: '三甲专科', address: '济南市市中区经十路12675号', phone: '0531-82066000', rating: 4.7, lat: 36.6408, lng: 117.0386, features: '妇产科、儿科、新生儿科' },
+            { name: '山东省胸科医院', type: '三甲专科', address: '济南市历城区烈士山路18号', phone: '0531-86568181', rating: 4.4, lat: 36.6872, lng: 117.0866, features: '呼吸内科、胸外科、结核科' },
+            { name: '山东省精神卫生中心', type: '三甲专科', address: '济南市历下区文化东路49号', phone: '0531-88933887', rating: 4.3, lat: 36.6542, lng: 117.0756, features: '精神科、心理科、睡眠医学科' },
+            { name: '济南市第一人民医院', type: '二甲综合', address: '济南市历下区大明湖路32号', phone: '0531-86051515', rating: 4.3, lat: 36.6668, lng: 117.0382, features: '普外科、骨科、心内科' },
+            { name: '济南市第二人民医院', type: '三甲专科', address: '济南市槐荫区经一路148号', phone: '0531-87937510', rating: 4.5, lat: 36.6552, lng: 116.9768, features: '眼科、耳鼻喉科、口腔科' },
+            { name: '济南市第五人民医院', type: '二甲综合', address: '济南市槐荫区经十路27397号', phone: '0531-87196000', rating: 4.2, lat: 36.6318, lng: 116.9636, features: '急诊科、骨科、内分泌科' },
+            { name: '济南市中医医院', type: '三甲中医', address: '济南市市中区共青团路76号', phone: '0531-86192000', rating: 4.4, lat: 36.6622, lng: 117.0086, features: '中医内科、针灸科、康复科' },
+            { name: '济南市口腔医院', type: '二甲专科', address: '济南市历下区泉城路180号', phone: '0531-86261931', rating: 4.4, lat: 36.6642, lng: 117.0356, features: '口腔科、正畸科、儿童牙科' },
+            { name: '济南市皮肤病防治院', type: '二甲专科', address: '济南市槐荫区经六路175号', phone: '0531-87934197', rating: 4.2, lat: 36.6472, lng: 116.9816, features: '皮肤科、性病科、美容科' },
+            { name: '济南军区总医院', type: '三甲综合', address: '济南市天桥区师范路25号', phone: '0531-51666666', rating: 4.6, lat: 36.6782, lng: 116.9676, features: '心血管内科、骨科、肿瘤科' },
+            { name: '武警山东总队医院', type: '三甲综合', address: '济南市历下区浆水泉路12-8号', phone: '0531-85061114', rating: 4.4, lat: 36.6472, lng: 117.0986, features: '创伤外科、心血管内科、神经内科' },
+            { name: '山东省千佛山医院', type: '三甲综合', address: '济南市历下区经十路16866号', phone: '0531-82968999', rating: 4.7, lat: 36.6362, lng: 117.0586, features: '内分泌科、肾内科、老年病科' },
+            { name: '山东省肿瘤医院', type: '三甲专科', address: '济南市槐荫区济兖路440号', phone: '0531-87984777', rating: 4.5, lat: 36.6582, lng: 116.9126, features: '肿瘤内科、放疗科、外科' },
+            { name: '山东省眼科医院', type: '三甲专科', address: '济南市槐荫区经一路176号', phone: '0531-81276000', rating: 4.6, lat: 36.6542, lng: 116.9796, features: '眼科、视光中心、眼底病科' },
+            { name: '山东省妇幼保健院', type: '三甲专科', address: '济南市历下区经十东路238号', phone: '0531-68795111', rating: 4.5, lat: 36.6592, lng: 117.1486, features: '妇产科、儿科、生殖医学科' },
+            { name: '济南市儿童医院', type: '三甲专科', address: '济南市槐荫区经十路23976号', phone: '0531-87964999', rating: 4.6, lat: 36.6272, lng: 116.9726, features: '儿科、新生儿科、小儿外科' },
+            { name: '济南市传染病医院', type: '三甲专科', address: '济南市槐荫区经十路27397号', phone: '0531-87937500', rating: 4.3, lat: 36.6318, lng: 116.9636, features: '感染科、肝病科、结核科' },
+            { name: '济南市康复医院', type: '二甲专科', address: '济南市市中区英雄山路162号', phone: '0531-82722541', rating: 4.1, lat: 36.6318, lng: 117.0656, features: '康复医学科、神经内科、骨科' },
+            { name: '济南市急救中心', type: '专科', address: '济南市槐荫区经十路27397号', phone: '0531-87937777', rating: 4.0, lat: 36.6318, lng: 116.9636, features: '急诊科、院前急救' },
+            { name: '章丘区人民医院', type: '二甲综合', address: '济南市章丘区汇泉路1920号', phone: '0531-83265120', rating: 4.4, lat: 36.7242, lng: 117.5386, features: '心内科、普外科、妇产科' },
+            { name: '长清区人民医院', type: '二甲综合', address: '济南市长清区清河街1058号', phone: '0531-87221151', rating: 4.2, lat: 36.5482, lng: 116.7436, features: '急诊科、骨科、儿科' },
+            { name: '平阴县人民医院', type: '二甲综合', address: '济南市平阴县黄河路28号', phone: '0531-87891777', rating: 4.1, lat: 36.2482, lng: 116.4786, features: '心内科、呼吸科、消化科' },
+            { name: '济阳县人民医院', type: '二甲综合', address: '济南市济阳区新元大街1号', phone: '0531-84211777', rating: 4.2, lat: 36.9522, lng: 117.1286, features: '普外科、妇产科、儿科' },
+            { name: '商河县人民医院', type: '二甲综合', address: '济南市商河县青年路10号', phone: '0531-84880120', rating: 4.0, lat: 37.3182, lng: 117.1536, features: '心内科、骨科、急诊科' },
+            { name: '莱芜市人民医院', type: '三甲综合', address: '济南市莱芜区凤城西大街12号', phone: '0634-6213214', rating: 4.5, lat: 36.1982, lng: 117.6786, features: '心内科、神经内科、骨科' },
+            { name: '泰安市中心医院', type: '三甲综合', address: '泰安市泰山区龙潭路29号', phone: '0538-8224161', rating: 4.7, lat: 36.1982, lng: 117.1386, features: '心血管内科、肿瘤科、妇产科' },
+            { name: '淄博市第一医院', type: '三甲综合', address: '淄博市张店区共青团西路54号', phone: '0533-2162000', rating: 4.5, lat: 36.8082, lng: 117.8286, features: '心内科、呼吸科、内分泌科' },
+            { name: '潍坊市人民医院', type: '三甲综合', address: '潍坊市奎文区广文街151号', phone: '0536-3081817', rating: 4.6, lat: 36.6982, lng: 119.1086, features: '心血管内科、消化内科、骨科' },
+            { name: '德州市人民医院', type: '三甲综合', address: '德州市德城区东风东路626号', phone: '0534-2637120', rating: 4.4, lat: 37.4582, lng: 116.3386, features: '心内科、神经内科、妇产科' },
+            { name: '滨州市人民医院', type: '三甲综合', address: '滨州市滨城区黄河七路515号', phone: '0543-3282222', rating: 4.4, lat: 37.3682, lng: 117.9886, features: '心血管内科、肿瘤科、儿科' },
+            { name: '聊城市人民医院', type: '三甲综合', address: '聊城市东昌府区东昌西路67号', phone: '0635-8276110', rating: 4.5, lat: 36.4582, lng: 115.9886, features: '心内科、呼吸科、骨科' },
+            { name: '临沂市人民医院', type: '三甲综合', address: '临沂市兰山区解放路2号', phone: '0539-8226999', rating: 4.6, lat: 35.0582, lng: 118.3886, features: '心血管内科、神经内科、儿科' },
+            { name: '日照市人民医院', type: '三甲综合', address: '日照市东港区人民医院北路1号', phone: '0633-3365120', rating: 4.4, lat: 35.4182, lng: 119.4486, features: '心内科、消化科、骨科' },
+            { name: '威海市立医院', type: '三甲综合', address: '威海市环翠区和平路70号', phone: '0631-5287777', rating: 4.5, lat: 37.5182, lng: 122.1086, features: '心血管内科、呼吸科、妇产科' },
+            { name: '烟台市烟台山医院', type: '三甲综合', address: '烟台市芝罘区解放路91号', phone: '0535-6602000', rating: 4.6, lat: 37.5482, lng: 121.3986, features: '心内科、骨科、肿瘤科' },
+            { name: '青岛市市立医院', type: '三甲综合', address: '青岛市市南区胶州路1号', phone: '0532-82789156', rating: 4.7, lat: 36.0682, lng: 120.3286, features: '心血管内科、神经内科、妇产科' }
+        ];
+
+        let userLocation = null;
+
+        function requestLocationPermission() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        userLocation = {
+                            lat: position.coords.latitude,
+                            lng: position.coords.longitude
+                        };
+                        localStorage.setItem('userLocation', JSON.stringify(userLocation));
+                        loadHospitals();
+                    },
+                    (error) => {
+                        console.log('获取位置失败:', error.message);
+                        loadHospitals();
+                    },
+                    { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+                );
+            } else {
+                alert('您的浏览器不支持地理位置服务');
+                loadHospitals();
+            }
+        }
+
+        function calculateDistance(lat1, lng1, lat2, lng2) {
+            const R = 6371;
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lng2 - lng1) * Math.PI / 180;
+            const a = 
+                Math.sin(dLat/2) * Math.sin(dLat/2) +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLon/2) * Math.sin(dLon/2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+            return R * c;
+        }
+
+        function getNearbyHospitals() {
+            if (!userLocation) {
+                return hospitalList.map(h => ({
+                    ...h,
+                    distance: '未知'
+                }));
+            }
+            
+            return hospitalList.map(h => {
+                const distance = calculateDistance(userLocation.lat, userLocation.lng, h.lat, h.lng);
+                return {
+                    ...h,
+                    distance: distance < 1 ? (distance * 1000).toFixed(0) + '米' : distance.toFixed(1) + '公里'
+                };
+            }).sort((a, b) => {
+                const distA = parseFloat(a.distance);
+                const distB = parseFloat(b.distance);
+                return distA - distB;
+            });
+        }
+
+        const articleList = [
+            { title: '春季如何预防感冒', category: '预防保健', preview: '春季气温变化大，是感冒的高发季节。本文介绍了几种简单有效的预防方法...', content: '<h3>春季感冒预防指南</h3><p>春季是感冒的高发季节，气温变化大，人体免疫力容易下降。以下是一些预防感冒的有效方法：</p><p>1. **保持室内通风**：每天开窗通风2-3次，保持空气流通。</p><p>2. **注意增减衣物**：根据气温变化及时增减衣物，避免受凉。</p><p>3. **勤洗手**：接触公共物品后及时洗手，避免病毒传播。</p><p>4. **均衡饮食**：多吃蔬菜水果，补充维生素，增强免疫力。</p><p>5. **适度运动**：每天进行适量运动，如散步、慢跑等。</p><p>6. **保证充足睡眠**：充足的睡眠有助于身体恢复和免疫力提升。</p>' },
+            { title: '如何缓解工作压力', category: '心理健康', preview: '工作压力是现代人常见的问题，长期压力会影响身心健康。本文分享一些实用的减压方法...', content: '<h3>工作压力缓解技巧</h3><p>在快节奏的现代生活中，工作压力已经成为很多人的困扰。以下是一些实用的减压方法：</p><p>1. **学会时间管理**：制定合理的工作计划，优先处理重要任务。</p><p>2. **适当休息**：每隔一小时站起来活动一下，做一些简单的拉伸运动。</p><p>3. **培养兴趣爱好**：工作之余培养一个兴趣爱好，转移注意力。</p><p>4. **保持良好心态**：学会接受不完美，不要对自己过于苛刻。</p><p>5. **与同事交流**：与同事保持良好的沟通，互相支持。</p>' },
+            { title: '失眠的原因与改善方法', category: '健康生活', preview: '失眠不仅影响睡眠质量，还会对日间活动造成影响。本文分析失眠的常见原因并提供改善建议...', content: '<h3>失眠的原因与改善方法</h3><p>失眠是一种常见的睡眠障碍，影响着很多人的生活质量。</p><h3>常见原因：</h3><p>1. **心理因素**：压力、焦虑、抑郁等情绪问题。</p><p>2. **生活习惯**：睡前使用电子产品、作息不规律。</p><p>3. **环境因素**：噪音、光线、温度不适。</p><h3>改善方法：</h3><p>1. **建立规律作息**：每天在同一时间上床和起床。</p><p>2. **睡前放松**：睡前一小时放下手机，进行阅读或冥想。</p><p>3. **优化睡眠环境**：保持卧室黑暗、安静、凉爽。</p><p>4. **避免刺激性物质**：下午后避免摄入咖啡因和尼古丁。</p>' },
+            { title: '正确的用药常识', category: '用药安全', preview: '正确用药是保证治疗效果和避免不良反应的关键。本文介绍一些基本的用药常识...', content: '<h3>正确用药常识</h3><p>正确使用药物对于治疗疾病至关重要，以下是一些基本的用药常识：</p><p>1. **遵医嘱用药**：严格按照医生的建议使用药物，不要自行增减剂量。</p><p>2. **注意药物过敏**：用药前了解自己是否有药物过敏史。</p><p>3. **避免滥用抗生素**：抗生素只对细菌有效，对病毒感染无效。</p><p>4. **注意药物相互作用**：同时服用多种药物时要咨询医生或药师。</p><p>5. **妥善保存药物**：药物应存放在阴凉干燥处，避免阳光直射。</p>' },
+            { title: '如何保持心理健康', category: '心理健康', preview: '心理健康与身体健康同样重要。本文分享一些保持心理健康的方法...', content: '<h3>保持心理健康的方法</h3><p>心理健康是整体健康的重要组成部分，以下是一些保持心理健康的建议：</p><p>1. **保持积极心态**：学会看到事情的积极面，培养乐观的生活态度。</p><p>2. **建立良好人际关系**：与家人朋友保持良好的沟通和互动。</p><p>3. **学会应对压力**：掌握一些减压技巧，如深呼吸、冥想等。</p><p>4. **培养兴趣爱好**：做自己喜欢的事情，丰富生活。</p><p>5. **寻求专业帮助**：当感到心理压力过大时，及时寻求心理咨询师的帮助。</p>' }
+        ];
+
+        const anxietyQuiz = [
+            { question: '过去两周，您是否经常感到紧张、焦虑或烦躁？', options: ['完全没有', '有几天', '一半以上天数', '几乎每天'] },
+            { question: '过去两周，您是否不能停止或控制担忧？', options: ['完全没有', '有几天', '一半以上天数', '几乎每天'] },
+            { question: '过去两周，您是否对各种事情过分担忧？', options: ['完全没有', '有几天', '一半以上天数', '几乎每天'] },
+            { question: '过去两周，您是否很难放松下来？', options: ['完全没有', '有几天', '一半以上天数', '几乎每天'] },
+            { question: '过去两周，您是否容易生气或发怒？', options: ['完全没有', '有几天', '一半以上天数', '几乎每天'] },
+            { question: '过去两周，您是否感到害怕，好像有什么可怕的事情即将发生？', options: ['完全没有', '有几天', '一半以上天数', '几乎每天'] },
+            { question: '过去两周，您是否感到心跳加速或心慌？', options: ['完全没有', '有几天', '一半以上天数', '几乎每天'] }
+        ];
+
+        const depressionQuiz = [
+            { question: '过去两周，您是否经常感到情绪低落、沮丧或绝望？', options: ['完全没有', '有几天', '一半以上天数', '几乎每天'] },
+            { question: '过去两周，您是否对任何事情都提不起兴趣或乐趣？', options: ['完全没有', '有几天', '一半以上天数', '几乎每天'] },
+            { question: '过去两周，您是否体重明显增加或减少？', options: ['完全没有', '有几天', '一半以上天数', '几乎每天'] },
+            { question: '过去两周，您是否失眠或睡眠过多？', options: ['完全没有', '有几天', '一半以上天数', '几乎每天'] },
+            { question: '过去两周，您是否感到疲倦或缺乏精力？', options: ['完全没有', '有几天', '一半以上天数', '几乎每天'] },
+            { question: '过去两周，您是否感到自己毫无价值或过分自责？', options: ['完全没有', '有几天', '一半以上天数', '几乎每天'] },
+            { question: '过去两周，您是否难以集中注意力或犹豫不决？', options: ['完全没有', '有几天', '一半以上天数', '几乎每天'] },
+            { question: '过去两周，您是否有过自杀的念头？', options: ['完全没有', '有几天', '一半以上天数', '几乎每天'] },
+            { question: '过去两周，您是否感到行动迟缓或坐立不安？', options: ['完全没有', '有几天', '一半以上天数', '几乎每天'] }
+        ];
+
+        let chatHistory = [];
+        let quizType = '';
+        let quizAnswers = [];
+        let userSymptoms = [];
+        
+        const MAX_CONTEXT_LENGTH = 10;
+        
+        const symptomToDiseaseMap = {
+            '头痛': ['高血压', '偏头痛', '感冒', '颈椎病', '焦虑'],
+            '发热': ['感冒', '肺炎', '支气管炎', '流感'],
+            '咳嗽': ['感冒', '肺炎', '支气管炎', '哮喘'],
+            '鼻塞': ['感冒', '鼻炎', '鼻窦炎'],
+            '流涕': ['感冒', '鼻炎', '流感'],
+            '喉咙痛': ['感冒', '扁桃体炎', '咽炎'],
+            '胸闷': ['哮喘', '心脏病', '焦虑', '肺炎'],
+            '心悸': ['心脏病', '焦虑', '贫血'],
+            '呼吸困难': ['哮喘', '肺炎', '心脏病'],
+            '恶心': ['胃炎', '消化不良', '感冒', '偏头痛'],
+            '呕吐': ['胃炎', '食物中毒', '偏头痛'],
+            '腹泻': ['肠胃炎', '食物中毒', '消化不良'],
+            '腹痛': ['胃炎', '阑尾炎', '肠胃炎'],
+            '关节痛': ['关节炎', '感冒', '疲劳'],
+            '肌肉酸痛': ['感冒', '流感', '疲劳'],
+            '失眠': ['焦虑', '压力', '抑郁'],
+            '头晕': ['高血压', '贫血', '颈椎病'],
+            '乏力': ['贫血', '糖尿病', '疲劳'],
+            '皮肤瘙痒': ['过敏', '湿疹', '皮肤干燥'],
+            '皮疹': ['过敏', '湿疹', '荨麻疹'],
+            '视力模糊': ['近视', '糖尿病', '白内障'],
+            '耳鸣': ['中耳炎', '高血压', '焦虑'],
+            '口干': ['糖尿病', '干燥综合征'],
+            '口苦': ['肝胆疾病', '消化不良'],
+            '口臭': ['口腔疾病', '消化不良'],
+            '牙痛': ['牙周病', '龋齿', '三叉神经痛'],
+            '背痛': ['颈椎病', '肌肉劳损', '肾结石'],
+            '腰痛': ['腰肌劳损', '肾结石', '腰椎间盘突出'],
+            '尿频': ['尿路感染', '糖尿病'],
+            '尿急': ['尿路感染', '膀胱过度活动'],
+            '尿痛': ['尿路感染', '结石'],
+            '血尿': ['尿路感染', '结石', '肾炎'],
+            '便秘': ['消化不良', '饮食不当', '缺乏运动'],
+            '便血': ['痔疮', '肠道疾病'],
+            '体重下降': ['糖尿病', '甲亢', '抑郁'],
+            '体重增加': ['甲减', '缺乏运动'],
+            '月经不调': ['内分泌失调', '压力', '多囊卵巢'],
+            '痛经': ['宫寒', '子宫内膜异位症'],
+            '脱发': ['压力', '营养不良', '激素变化'],
+            '记忆力下降': ['焦虑', '抑郁', '睡眠不足'],
+            '注意力不集中': ['焦虑', '压力', '睡眠不足'],
+            '情绪低落': ['抑郁', '压力', '焦虑'],
+            '烦躁': ['焦虑', '压力', '内分泌失调'],
+            '易怒': ['焦虑', '压力', '甲亢'],
+            '紧张': ['焦虑', '压力'],
+            '恐惧': ['焦虑', '恐惧症'],
+            '悲伤': ['抑郁', '情绪低落'],
+            '孤独': ['抑郁', '社交隔离'],
+            '食欲增加': ['糖尿病', '甲亢'],
+            '食欲减退': ['抑郁', '消化不良'],
+            '盗汗': ['甲亢', '更年期', '感染'],
+            '寒战': ['感染', '发热'],
+            '胸痛': ['心脏病', '胃食管反流', '焦虑'],
+            '呼吸困难': ['哮喘', '肺炎', '心脏病'],
+            '水肿': ['心脏病', '肾病', '肝病'],
+            '黄疸': ['肝病', '胆道疾病'],
+            '抽搐': ['癫痫', '低钙', '低血糖'],
+            '麻木': ['颈椎病', '糖尿病', '神经炎'],
+            '震颤': ['帕金森', '甲亢', '焦虑'],
+            '步态不稳': ['神经系统疾病', '内耳问题'],
+            '言语不清': ['中风', '神经系统疾病'],
+            '吞咽困难': ['咽喉疾病', '神经系统疾病'],
+            '声音嘶哑': ['喉炎', '声带问题'],
+            '鼻出血': ['鼻炎', '高血压', '外伤'],
+            '牙龈出血': ['牙周病', '维生素缺乏'],
+            '眼痛': ['结膜炎', '青光眼', '麦粒肿'],
+            '视力下降': ['近视', '白内障', '糖尿病'],
+            '畏光': ['结膜炎', '偏头痛', '角膜炎'],
+            '流泪': ['结膜炎', '泪囊炎', '过敏'],
+            '不舒服': ['感冒', '胃炎', '焦虑', '疲劳', '消化不良'],
+            '难受': ['感冒', '胃炎', '焦虑', '抑郁', '疲劳'],
+            '疼痛': ['关节炎', '颈椎病', '头痛', '腹痛', '肌肉劳损'],
+            '疼': ['关节炎', '颈椎病', '头痛', '腹痛', '肌肉劳损'],
+            '痛': ['关节炎', '颈椎病', '头痛', '腹痛', '肌肉劳损'],
+            '不舒服': ['感冒', '胃炎', '焦虑', '疲劳'],
+            '身体不适': ['感冒', '疲劳', '焦虑', '消化不良'],
+            '感觉不好': ['感冒', '焦虑', '抑郁', '疲劳'],
+            '不太舒服': ['感冒', '胃炎', '疲劳', '焦虑'],
+            '浑身难受': ['感冒', '流感', '疲劳', '肌肉酸痛'],
+            '全身酸痛': ['感冒', '流感', '疲劳', '关节炎'],
+            '没力气': ['贫血', '疲劳', '糖尿病', '感冒'],
+            '没精神': ['疲劳', '抑郁', '睡眠不足', '贫血'],
+            '腰酸': ['腰肌劳损', '腰椎间盘突出', '肾结石'],
+            '腿痛': ['关节炎', '肌肉劳损', '静脉曲张'],
+            '脚痛': ['关节炎', '足底筋膜炎', '外伤'],
+            '手痛': ['关节炎', '腱鞘炎', '外伤'],
+            '肩痛': ['肩周炎', '颈椎病', '肌肉劳损'],
+            '脖子痛': ['颈椎病', '肌肉劳损', '落枕'],
+            '胸口痛': ['心脏病', '胃食管反流', '焦虑'],
+            '肚子痛': ['胃炎', '肠胃炎', '阑尾炎'],
+            '胃痛': ['胃炎', '胃溃疡', '消化不良'],
+            '肚子不舒服': ['胃炎', '消化不良', '肠胃炎'],
+            '胃不舒服': ['胃炎', '胃溃疡', '消化不良'],
+            '嗓子痛': ['感冒', '扁桃体炎', '咽炎'],
+            '眼睛痛': ['结膜炎', '青光眼', '麦粒肿'],
+            '耳朵痛': ['中耳炎', '外耳道炎'],
+            '鼻子痛': ['鼻炎', '鼻窦炎', '外伤'],
+            '牙龈痛': ['牙周病', '牙龈炎', '龋齿'],
+            '口腔溃疡': ['口腔溃疡', '维生素缺乏', '压力'],
+            '皮肤痛': ['皮炎', '带状疱疹', '外伤'],
+            '后背痛': ['颈椎病', '肌肉劳损', '肾结石'],
+            '臀部痛': ['肌肉劳损', '坐骨神经痛'],
+            '膝盖痛': ['关节炎', '滑膜炎', '外伤'],
+            '脚踝痛': ['扭伤', '关节炎', '痛风'],
+            '手腕痛': ['腱鞘炎', '关节炎', '扭伤'],
+            '手指痛': ['关节炎', '腱鞘炎', '外伤'],
+            '脚趾痛': ['痛风', '关节炎', '外伤'],
+            '关节肿胀': ['关节炎', '痛风', '外伤'],
+            '肌肉痛': ['疲劳', '感冒', '外伤'],
+            '神经痛': ['神经炎', '三叉神经痛', '带状疱疹'],
+            '偏头痛': ['偏头痛', '高血压', '焦虑'],
+            '眩晕': ['眩晕症', '高血压', '颈椎病'],
+            '心慌': ['心脏病', '焦虑', '贫血'],
+            '气短': ['哮喘', '心脏病', '贫血'],
+            '胸闷气短': ['哮喘', '心脏病', '焦虑'],
+            '胃胀': ['消化不良', '胃炎', '胃食管反流'],
+            '胃痛胃胀': ['胃炎', '胃溃疡', '消化不良'],
+            '反酸': ['胃食管反流', '胃炎'],
+            '烧心': ['胃食管反流', '胃炎'],
+            '食欲不振': ['抑郁', '消化不良', '胃炎'],
+            '消化不良': ['消化不良', '胃炎', '饮食不当'],
+            '腹胀': ['消化不良', '胃炎', '肠道胀气'],
+            '腹痛腹泻': ['肠胃炎', '食物中毒'],
+            '拉肚子': ['肠胃炎', '食物中毒', '消化不良'],
+            '大便不成形': ['消化不良', '肠胃炎', '肠道菌群失调'],
+            '便秘腹胀': ['便秘', '消化不良'],
+            '便血': ['痔疮', '肠道疾病', '胃溃疡'],
+            '黑便': ['胃溃疡', '上消化道出血'],
+            '小便痛': ['尿路感染', '结石'],
+            '尿不尽': ['尿路感染', '前列腺炎'],
+            '夜尿多': ['尿路感染', '糖尿病', '前列腺问题'],
+            '排尿困难': ['尿路感染', '前列腺问题', '结石'],
+            '血尿': ['尿路感染', '结石', '肾炎'],
+            '白带异常': ['阴道炎', '宫颈炎', '盆腔炎'],
+            '外阴瘙痒': ['阴道炎', '外阴炎'],
+            '乳房胀痛': ['乳腺增生', '乳腺炎', '生理期'],
+            '月经不调': ['内分泌失调', '压力', '多囊卵巢'],
+            '月经量多': ['内分泌失调', '子宫肌瘤'],
+            '月经量少': ['内分泌失调', '贫血'],
+            '经期腹痛': ['痛经', '子宫内膜异位症'],
+            '闭经': ['内分泌失调', '怀孕', '多囊卵巢'],
+            '皮肤干燥': ['皮肤干燥', '湿疹', '维生素缺乏'],
+            '皮肤红肿': ['过敏', '皮炎', '感染'],
+            '皮肤脱皮': ['湿疹', '皮炎', '真菌感染'],
+            '皮肤起疙瘩': ['过敏', '湿疹', '荨麻疹'],
+            '皮肤水泡': ['湿疹', '带状疱疹', '真菌感染'],
+            '皮肤溃疡': ['外伤', '糖尿病', '血管问题'],
+            '脱发': ['压力', '营养不良', '激素变化'],
+            '白发': ['遗传', '压力', '营养不良'],
+            '头皮屑': ['脂溢性皮炎', '真菌感染'],
+            '头发干枯': ['营养不良', '过度染烫'],
+            '视力模糊': ['近视', '糖尿病', '白内障'],
+            '视力下降': ['近视', '白内障', '糖尿病'],
+            '眼睛干涩': ['干眼症', '视疲劳'],
+            '眼睛发红': ['结膜炎', '角膜炎', '视疲劳'],
+            '眼睛痒': ['结膜炎', '过敏', '干眼症'],
+            '耳鸣': ['中耳炎', '高血压', '焦虑'],
+            '耳朵闷': ['中耳炎', '耳垢堵塞'],
+            '耳朵流脓': ['中耳炎', '外耳道炎'],
+            '听力下降': ['中耳炎', '老年性耳聋'],
+            '鼻子堵': ['感冒', '鼻炎', '鼻窦炎'],
+            '鼻子干': ['鼻炎', '干燥综合征'],
+            '鼻子出血': ['鼻炎', '高血压', '外伤'],
+            '嗅觉减退': ['鼻炎', '鼻窦炎'],
+            '口干舌燥': ['糖尿病', '干燥综合征', '饮水不足'],
+            '口苦口臭': ['肝胆疾病', '消化不良', '口腔疾病'],
+            '嘴唇干裂': ['干燥综合征', '维生素缺乏', '饮水不足'],
+            '口角炎': ['维生素缺乏', '感染'],
+            '牙齿敏感': ['龋齿', '牙周病', '牙本质敏感'],
+            '牙齿松动': ['牙周病', '外伤'],
+            '牙痛': ['牙周病', '龋齿', '牙髓炎'],
+            '咽喉异物感': ['咽炎', '扁桃体炎', '胃食管反流'],
+            '声音嘶哑': ['喉炎', '声带问题', '过度用嗓'],
+            '咳嗽咳痰': ['感冒', '支气管炎', '肺炎'],
+            '干咳': ['感冒', '支气管炎', '哮喘'],
+            '咳痰': ['支气管炎', '肺炎', '感冒'],
+            '痰中带血': ['肺炎', '肺结核', '支气管扩张'],
+            '呼吸困难': ['哮喘', '肺炎', '心脏病'],
+            '喘息': ['哮喘', '支气管炎', '心脏病'],
+            '胸痛胸闷': ['心脏病', '胃食管反流', '焦虑'],
+            '心慌心悸': ['心脏病', '焦虑', '贫血'],
+            '血压高': ['高血压', '焦虑'],
+            '血压低': ['贫血', '低血压'],
+            '头晕头痛': ['高血压', '贫血', '颈椎病'],
+            '头痛头晕': ['高血压', '偏头痛', '颈椎病'],
+            '失眠多梦': ['焦虑', '压力', '抑郁'],
+            '早醒': ['抑郁', '焦虑'],
+            '入睡困难': ['焦虑', '压力', '睡眠障碍'],
+            '睡眠浅': ['焦虑', '压力', '睡眠障碍'],
+            '嗜睡': ['疲劳', '抑郁', '睡眠呼吸暂停'],
+            '记忆力差': ['焦虑', '抑郁', '睡眠不足'],
+            '反应迟钝': ['疲劳', '抑郁', '神经系统疾病'],
+            '注意力不集中': ['焦虑', '压力', '睡眠不足'],
+            '思维混乱': ['焦虑', '抑郁', '神经系统疾病'],
+            '情绪不稳': ['焦虑', '抑郁', '内分泌失调'],
+            '情绪波动': ['焦虑', '抑郁', '双相情感障碍'],
+            '焦虑不安': ['焦虑', '压力', '恐惧症'],
+            '紧张焦虑': ['焦虑', '压力'],
+            '烦躁易怒': ['焦虑', '压力', '甲亢'],
+            '抑郁低落': ['抑郁', '压力', '情绪低落'],
+            '情绪崩溃': ['抑郁', '焦虑', '压力'],
+            '孤独寂寞': ['抑郁', '社交隔离', '孤独'],
+            '自卑': ['抑郁', '焦虑', '低自尊'],
+            '自责': ['抑郁', '焦虑', '强迫症'],
+            '自杀念头': ['抑郁', '严重心理问题'],
+            '恐慌发作': ['焦虑', '恐慌症'],
+            '强迫思维': ['强迫症', '焦虑'],
+            '强迫行为': ['强迫症'],
+            '创伤闪回': ['创伤后应激障碍'],
+            '社交恐惧': ['社交焦虑', '恐惧症'],
+            '广场恐惧': ['恐惧症', '焦虑'],
+            '疑病': ['疑病症', '焦虑'],
+            '躯体化症状': ['焦虑', '抑郁', '躯体形式障碍'],
+            '疲劳乏力': ['疲劳', '贫血', '糖尿病'],
+            '全身无力': ['贫血', '疲劳', '感冒'],
+            '肌肉无力': ['神经系统疾病', '电解质紊乱'],
+            '体重变化': ['糖尿病', '甲亢', '抑郁'],
+            '食欲变化': ['糖尿病', '甲亢', '抑郁'],
+            '发热寒战': ['感染', '肺炎', '流感'],
+            '盗汗': ['甲亢', '更年期', '感染'],
+            '体重减轻': ['糖尿病', '甲亢', '抑郁'],
+            '体重增加': ['甲减', '缺乏运动', '抑郁'],
+            '水肿': ['心脏病', '肾病', '肝病'],
+            '黄疸': ['肝病', '胆道疾病'],
+            '皮肤发黄': ['肝病', '胆道疾病'],
+            '淋巴结肿大': ['感染', '淋巴瘤', '炎症'],
+            '肝区疼痛': ['肝炎', '肝硬化', '胆结石'],
+            '脾肿大': ['感染', '血液病', '肝病'],
+            '腹水': ['肝硬化', '心脏病', '肾病'],
+            '恶心呕吐': ['胃炎', '食物中毒', '偏头痛'],
+            '呕吐不止': ['胃炎', '食物中毒', '肠梗阻'],
+            '食欲不振': ['抑郁', '消化不良', '胃炎'],
+            '消化不良': ['消化不良', '胃炎', '饮食不当'],
+            '腹胀': ['消化不良', '胃炎', '肠道胀气'],
+            '腹痛': ['胃炎', '阑尾炎', '肠胃炎'],
+            '腹泻': ['肠胃炎', '食物中毒', '消化不良'],
+            '便秘': ['消化不良', '饮食不当', '缺乏运动'],
+            '便血': ['痔疮', '肠道疾病', '胃溃疡'],
+            '黑便': ['胃溃疡', '上消化道出血'],
+            '大便异常': ['消化不良', '肠胃炎', '肠道疾病'],
+            '小便异常': ['尿路感染', '结石', '肾病'],
+            '尿量异常': ['糖尿病', '肾病', '尿路感染'],
+            '尿色异常': ['尿路感染', '肝病', '肾病'],
+            '排尿异常': ['尿路感染', '前列腺问题', '结石'],
+            '月经异常': ['内分泌失调', '压力', '妇科疾病'],
+            '白带异常': ['阴道炎', '宫颈炎', '盆腔炎'],
+            '乳房异常': ['乳腺增生', '乳腺炎', '乳腺疾病'],
+            '皮肤异常': ['过敏', '湿疹', '皮肤病'],
+            '毛发异常': ['脱发', '白发', '激素变化'],
+            '指甲异常': ['真菌感染', '营养缺乏'],
+            '关节异常': ['关节炎', '痛风', '外伤'],
+            '骨骼异常': ['骨质疏松', '骨折', '骨骼疾病'],
+            '肌肉异常': ['肌肉劳损', '肌炎', '电解质紊乱'],
+            '神经异常': ['神经炎', '神经痛', '神经系统疾病'],
+            '精神异常': ['抑郁', '焦虑', '精神疾病'],
+            '睡眠异常': ['失眠', '嗜睡', '睡眠障碍'],
+            '饮食异常': ['食欲变化', '进食障碍', '消化系统疾病'],
+            '体重异常': ['体重变化', '糖尿病', '甲亢'],
+            '体力异常': ['疲劳', '乏力', '贫血'],
+            '性功能异常': ['性功能障碍', '心理问题', '激素变化'],
+            '生育异常': ['不孕不育', '妇科疾病', '男科疾病'],
+            '发育异常': ['生长发育问题', '内分泌失调'],
+            '衰老异常': ['早衰', '老年病', '慢性病'],
+            '免疫力异常': ['免疫力低下', '感染', '自身免疫疾病'],
+            '代谢异常': ['糖尿病', '甲亢', '代谢综合征'],
+            '内分泌异常': ['甲亢', '甲减', '多囊卵巢'],
+            '心血管异常': ['高血压', '心脏病', '高血脂'],
+            '呼吸异常': ['哮喘', '肺炎', '慢阻肺'],
+            '消化异常': ['胃炎', '胃溃疡', '消化不良'],
+            '泌尿异常': ['尿路感染', '结石', '肾病'],
+            '生殖异常': ['妇科疾病', '男科疾病', '不孕不育'],
+            '血液异常': ['贫血', '白血病', '凝血障碍'],
+            '免疫异常': ['自身免疫疾病', '过敏', '免疫缺陷'],
+            '感染': ['感冒', '肺炎', '流感', '各种感染'],
+            '炎症': ['各种炎症', '感染', '自身免疫疾病'],
+            '肿瘤': ['各种肿瘤', '癌症'],
+            '慢性病': ['高血压', '糖尿病', '心脏病'],
+            '急性病': ['感冒', '肺炎', '肠胃炎'],
+            '传染病': ['流感', '肺结核', '肝炎'],
+            '遗传病': ['各种遗传病'],
+            '职业病': ['职业相关疾病'],
+            '外伤': ['各种外伤'],
+            '中毒': ['食物中毒', '药物中毒'],
+            '过敏反应': ['过敏', '过敏性休克'],
+            '休克': ['过敏性休克', '感染性休克'],
+            '昏迷': ['神经系统疾病', '中毒', '代谢异常'],
+            '猝死': ['心脏病', '脑血管疾病'],
+            '急症': ['各种急症'],
+            '重症': ['各种重症'],
+            '疑难杂症': ['各种疑难疾病'],
+            '罕见病': ['各种罕见病'],
+            '综合征': ['各种综合征'],
+            '并发症': ['各种并发症'],
+            '后遗症': ['各种后遗症'],
+            '复发': ['疾病复发'],
+            '恶化': ['疾病恶化'],
+            '好转': ['病情好转'],
+            '康复': ['康复中'],
+            '痊愈': ['疾病痊愈'],
+            '预防': ['疾病预防'],
+            '保健': ['健康保健'],
+            '养生': ['养生调理'],
+            '体检': ['健康体检'],
+            '检查': ['医疗检查'],
+            '诊断': ['疾病诊断'],
+            '治疗': ['疾病治疗'],
+            '手术': ['手术治疗'],
+            '药物': ['药物治疗'],
+            '中医': ['中医治疗'],
+            '西医': ['西医治疗'],
+            '康复治疗': ['康复治疗'],
+            '心理咨询': ['心理咨询'],
+            '营养': ['营养调理'],
+            '运动': ['运动保健'],
+            '饮食': ['饮食调理'],
+            '休息': ['休息调养'],
+            '睡眠': ['睡眠调理'],
+            '压力': ['压力管理'],
+            '情绪': ['情绪管理'],
+            '心态': ['心态调整'],
+            '健康': ['健康管理'],
+            '疾病': ['各种疾病'],
+            '症状': ['各种症状'],
+            '不适': ['各种不适'],
+            '疼痛': ['各种疼痛'],
+            '难受': ['各种难受'],
+            '不舒服': ['各种不舒服'],
+            '感觉': ['各种感觉'],
+            '异常': ['各种异常'],
+            '问题': ['各种问题'],
+            '状况': ['各种状况'],
+            '情况': ['各种情况'],
+            '现象': ['各种现象'],
+            '表现': ['各种表现'],
+            '特征': ['各种特征'],
+            '原因': ['各种原因'],
+            '因素': ['各种因素'],
+            '影响': ['各种影响'],
+            '后果': ['各种后果'],
+            '风险': ['各种风险'],
+            '危害': ['各种危害'],
+            '注意': ['注意事项'],
+            '建议': ['各种建议'],
+            '指导': ['各种指导'],
+            '帮助': ['各种帮助'],
+            '支持': ['各种支持'],
+            '咨询': ['各种咨询'],
+            '问诊': ['问诊服务'],
+            '就医': ['就医指导'],
+            '医院': ['医院推荐'],
+            '医生': ['医生咨询'],
+            '科室': ['科室推荐'],
+            '药品': ['药品推荐'],
+            '用药': ['用药指导'],
+            '副作用': ['药物副作用'],
+            '禁忌': ['用药禁忌'],
+            '注意事项': ['注意事项'],
+            '剂量': ['用药剂量'],
+            '疗程': ['用药疗程'],
+            '不良反应': ['不良反应'],
+            '过敏': ['药物过敏'],
+            '相互作用': ['药物相互作用'],
+            '储存': ['药品储存'],
+            '有效期': ['药品有效期'],
+            '说明书': ['药品说明书'],
+            '处方': ['处方药品'],
+            '非处方': ['非处方药品'],
+            '中药': ['中药'],
+            '西药': ['西药'],
+            '保健品': ['保健品'],
+            '维生素': ['维生素'],
+            '矿物质': ['矿物质'],
+            '营养补充剂': ['营养补充剂'],
+            '医疗器械': ['医疗器械'],
+            '检查项目': ['检查项目'],
+            '化验': ['化验检查'],
+            '影像学': ['影像学检查'],
+            '诊断标准': ['诊断标准'],
+            '治疗方案': ['治疗方案'],
+            '手术方式': ['手术方式'],
+            '康复训练': ['康复训练'],
+            '护理': ['护理指导'],
+            '预防措施': ['预防措施'],
+            '健康教育': ['健康教育'],
+            '健康知识': ['健康知识'],
+            '科普': ['健康科普'],
+            '资讯': ['健康资讯'],
+            '新闻': ['健康新闻'],
+            '研究': ['医学研究'],
+            '进展': ['医学进展'],
+            '技术': ['医疗技术'],
+            '设备': ['医疗设备'],
+            '政策': ['医疗政策'],
+            '保险': ['医疗保险'],
+            '费用': ['医疗费用'],
+            '报销': ['费用报销'],
+            '就诊': ['就诊流程'],
+            '挂号': ['挂号服务'],
+            '预约': ['预约服务'],
+            '排队': ['排队等候'],
+            '病历': ['电子病历'],
+            '报告': ['检查报告'],
+            '诊断书': ['诊断书'],
+            '证明': ['医疗证明'],
+            '转诊': ['转诊服务'],
+            '会诊': ['专家会诊'],
+            '急诊': ['急诊服务'],
+            '住院': ['住院服务'],
+            '出院': ['出院服务'],
+            '随访': ['随访服务'],
+            '复诊': ['复诊服务'],
+            '复查': ['复查服务'],
+            '随访': ['随访服务'],
+            '咨询': ['在线咨询'],
+            '问诊': ['在线问诊'],
+            '聊天': ['在线聊天'],
+            '对话': ['在线对话'],
+            '交流': ['在线交流'],
+            '沟通': ['在线沟通'],
+            '问答': ['问答服务'],
+            '解答': ['问题解答'],
+            '帮助': ['帮助服务'],
+            '支持': ['支持服务'],
+            '服务': ['医疗服务'],
+            '平台': ['医疗平台'],
+            '工具': ['医疗工具'],
+            '应用': ['医疗应用'],
+            '软件': ['医疗软件'],
+            '系统': ['医疗系统'],
+            '网站': ['医疗网站'],
+            'APP': ['医疗APP'],
+            '小程序': ['医疗小程序'],
+            '公众号': ['医疗公众号'],
+            '微博': ['医疗微博'],
+            '论坛': ['医疗论坛'],
+            '社群': ['医疗社群'],
+            '社区': ['医疗社区'],
+            '圈子': ['医疗圈子'],
+            '小组': ['医疗小组'],
+            '话题': ['医疗话题'],
+            '讨论': ['医疗讨论'],
+            '分享': ['健康分享'],
+            '经验': ['健康经验'],
+            '故事': ['健康故事'],
+            '案例': ['健康案例'],
+            '心得': ['健康心得'],
+            '感悟': ['健康感悟'],
+            '建议': ['健康建议'],
+            '意见': ['健康意见'],
+            '反馈': ['健康反馈'],
+            '评价': ['健康评价'],
+            '评分': ['健康评分'],
+            '排名': ['健康排名'],
+            '推荐': ['健康推荐'],
+            '榜单': ['健康榜单'],
+            '热门': ['健康热门'],
+            '精选': ['健康精选'],
+            '专题': ['健康专题'],
+            '专栏': ['健康专栏'],
+            '直播': ['健康直播'],
+            '视频': ['健康视频'],
+            '音频': ['健康音频'],
+            '图文': ['健康图文'],
+            '资讯': ['健康资讯'],
+            '新闻': ['健康新闻'],
+            '文章': ['健康文章'],
+            '博客': ['健康博客'],
+            '日记': ['健康日记'],
+            '笔记': ['健康笔记'],
+            '记录': ['健康记录'],
+            '数据': ['健康数据'],
+            '统计': ['健康统计'],
+            '分析': ['健康分析'],
+            '报告': ['健康报告'],
+            '指南': ['健康指南'],
+            '手册': ['健康手册'],
+            '百科': ['健康百科'],
+            '词典': ['健康词典'],
+            '术语': ['医学术语'],
+            '词汇': ['医学词汇'],
+            '翻译': ['医学翻译'],
+            '定义': ['医学定义'],
+            '解释': ['医学解释'],
+            '说明': ['医学说明'],
+            '介绍': ['医学介绍'],
+            '概述': ['医学概述'],
+            '总结': ['医学总结'],
+            '归纳': ['医学归纳'],
+            '整理': ['医学整理'],
+            '汇编': ['医学汇编'],
+            '收藏': ['健康收藏'],
+            '分享': ['健康分享'],
+            '转发': ['健康转发'],
+            '点赞': ['健康点赞'],
+            '评论': ['健康评论'],
+            '关注': ['健康关注'],
+            '粉丝': ['健康粉丝'],
+            '关注者': ['健康关注者'],
+            '关注': ['关注健康'],
+            '订阅': ['订阅健康'],
+            '推送': ['健康推送'],
+            '通知': ['健康通知'],
+            '提醒': ['健康提醒'],
+            '闹钟': ['健康闹钟'],
+            '计划': ['健康计划'],
+            '目标': ['健康目标'],
+            '任务': ['健康任务'],
+            '打卡': ['健康打卡'],
+            '挑战': ['健康挑战'],
+            '活动': ['健康活动'],
+            '赛事': ['健康赛事'],
+            '课程': ['健康课程'],
+            '培训': ['健康培训'],
+            '讲座': ['健康讲座'],
+            '会议': ['健康会议'],
+            '展览': ['健康展览'],
+            '促销': ['健康促销'],
+            '优惠': ['健康优惠'],
+            '折扣': ['健康折扣'],
+            '免费': ['健康免费'],
+            '试用': ['健康试用'],
+            '体验': ['健康体验'],
+            '测评': ['健康测评'],
+            '对比': ['健康对比'],
+            '排行榜': ['健康排行榜'],
+            '榜单': ['健康榜单'],
+            '推荐榜': ['健康推荐榜'],
+            '热销榜': ['健康热销榜'],
+            '新品榜': ['健康新品榜'],
+            '人气榜': ['健康人气榜'],
+            '好评榜': ['健康好评榜'],
+            '口碑榜': ['健康口碑榜'],
+            '品牌': ['健康品牌'],
+            '商家': ['健康商家'],
+            '店铺': ['健康店铺'],
+            '产品': ['健康产品'],
+            '商品': ['健康商品'],
+            '服务': ['健康服务'],
+            '套餐': ['健康套餐'],
+            '团购': ['健康团购'],
+            '优惠券': ['健康优惠券'],
+            '会员卡': ['健康会员卡'],
+            '积分': ['健康积分'],
+            '等级': ['健康等级'],
+            '特权': ['健康特权'],
+            '福利': ['健康福利'],
+            '奖励': ['健康奖励'],
+            '红包': ['健康红包'],
+            '抽奖': ['健康抽奖'],
+            '游戏': ['健康游戏'],
+            '互动': ['健康互动'],
+            '社交': ['健康社交'],
+            '交友': ['健康交友'],
+            '约会': ['健康约会'],
+            '婚恋': ['健康婚恋'],
+            '亲子': ['健康亲子'],
+            '家庭': ['健康家庭'],
+            '职场': ['健康职场'],
+            '校园': ['健康校园'],
+            '社区': ['健康社区'],
+            '老年': ['健康老年'],
+            '儿童': ['健康儿童'],
+            '女性': ['健康女性'],
+            '男性': ['健康男性'],
+            '孕妇': ['健康孕妇'],
+            '产妇': ['健康产妇'],
+            '婴幼儿': ['健康婴幼儿'],
+            '青少年': ['健康青少年'],
+            '成年人': ['健康成年人'],
+            '中年人': ['健康中年人'],
+            '老年人': ['健康老年人'],
+            '病人': ['病人健康'],
+            '患者': ['患者健康'],
+            '医生': ['医生健康'],
+            '护士': ['护士健康'],
+            '药师': ['药师健康'],
+            '营养师': ['营养师健康'],
+            '心理咨询师': ['心理咨询师健康'],
+            '康复师': ['康复师健康'],
+            '健身教练': ['健身教练健康'],
+            '瑜伽教练': ['瑜伽教练健康'],
+            '按摩师': ['按摩师健康'],
+            '针灸师': ['针灸师健康'],
+            '中医': ['中医健康'],
+            '西医': ['西医健康'],
+            '全科医生': ['全科医生健康'],
+            '专科医生': ['专科医生健康'],
+            '专家': ['专家健康'],
+            '教授': ['教授健康'],
+            '主任': ['主任健康'],
+            '院长': ['院长健康'],
+            '医师': ['医师健康'],
+            '助理医师': ['助理医师健康'],
+            '实习医生': ['实习医生健康'],
+            '医学生': ['医学生健康'],
+            '医学专家': ['医学专家健康'],
+            '医疗团队': ['医疗团队健康'],
+            '医院管理': ['医院管理健康'],
+            '医疗行业': ['医疗行业健康'],
+            '健康产业': ['健康产业'],
+            '大健康': ['大健康'],
+            '互联网医疗': ['互联网医疗'],
+            '数字医疗': ['数字医疗'],
+            '智慧医疗': ['智慧医疗'],
+            '精准医疗': ['精准医疗'],
+            '个性化医疗': ['个性化医疗'],
+            '远程医疗': ['远程医疗'],
+            '移动医疗': ['移动医疗'],
+            '可穿戴设备': ['可穿戴设备'],
+            '健康监测': ['健康监测'],
+            '健康管理': ['健康管理'],
+            '健康服务': ['健康服务'],
+            '健康产品': ['健康产品'],
+            '健康生活': ['健康生活'],
+            '健康饮食': ['健康饮食'],
+            '健康运动': ['健康运动'],
+            '健康心理': ['健康心理'],
+            '健康睡眠': ['健康睡眠'],
+            '健康习惯': ['健康习惯'],
+            '健康意识': ['健康意识'],
+            '健康素养': ['健康素养'],
+            '健康教育': ['健康教育'],
+            '健康促进': ['健康促进'],
+            '健康中国': ['健康中国'],
+            '世界卫生日': ['世界卫生日'],
+            '世界艾滋病日': ['世界艾滋病日'],
+            '世界糖尿病日': ['世界糖尿病日'],
+            '世界心脏日': ['世界心脏日'],
+            '世界无烟日': ['世界无烟日'],
+            '全国爱眼日': ['全国爱眼日'],
+            '全国爱牙日': ['全国爱牙日'],
+            '全民健身日': ['全民健身日'],
+            '健康科普': ['健康科普'],
+            '健康知识': ['健康知识'],
+            '健康资讯': ['健康资讯'],
+            '健康新闻': ['健康新闻'],
+            '健康文章': ['健康文章'],
+            '健康视频': ['健康视频'],
+            '健康直播': ['健康直播'],
+            '健康问答': ['健康问答'],
+            '健康论坛': ['健康论坛'],
+            '健康社群': ['健康社群'],
+            '健康社区': ['健康社区'],
+            '健康APP': ['健康APP'],
+            '健康小程序': ['健康小程序'],
+            '健康公众号': ['健康公众号'],
+            '健康微博': ['健康微博'],
+            '健康网站': ['健康网站'],
+            '健康平台': ['健康平台'],
+            '健康工具': ['健康工具'],
+            '健康软件': ['健康软件'],
+            '健康系统': ['健康系统'],
+            '健康服务': ['健康服务'],
+            '健康产品': ['健康产品'],
+            '健康商品': ['健康商品'],
+            '健康套餐': ['健康套餐'],
+            '健康团购': ['健康团购'],
+            '健康优惠券': ['健康优惠券'],
+            '健康会员卡': ['健康会员卡'],
+            '健康积分': ['健康积分'],
+            '健康等级': ['健康等级'],
+            '健康特权': ['健康特权'],
+            '健康福利': ['健康福利'],
+            '健康奖励': ['健康奖励'],
+            '健康红包': ['健康红包'],
+            '健康抽奖': ['健康抽奖'],
+            '健康游戏': ['健康游戏'],
+            '健康互动': ['健康互动'],
+            '健康社交': ['健康社交'],
+            '健康交友': ['健康交友'],
+            '健康约会': ['健康约会'],
+            '健康婚恋': ['健康婚恋'],
+            '健康亲子': ['健康亲子'],
+            '健康家庭': ['健康家庭'],
+            '健康职场': ['健康职场'],
+            '健康校园': ['健康校园'],
+            '健康社区': ['健康社区'],
+            '健康老年': ['健康老年'],
+            '健康儿童': ['健康儿童'],
+            '健康女性': ['健康女性'],
+            '健康男性': ['健康男性'],
+            '健康孕妇': ['健康孕妇'],
+            '健康产妇': ['健康产妇'],
+            '健康婴幼儿': ['健康婴幼儿'],
+            '健康青少年': ['健康青少年'],
+            '健康成年人': ['健康成年人'],
+            '健康中年人': ['健康中年人'],
+            '健康老年人': ['健康老年人'],
+            '健康病人': ['健康病人'],
+            '健康患者': ['健康患者'],
+            '健康医生': ['健康医生'],
+            '健康护士': ['健康护士'],
+            '健康药师': ['健康药师'],
+            '健康营养师': ['健康营养师'],
+            '健康心理咨询师': ['健康心理咨询师'],
+            '健康康复师': ['健康康复师'],
+            '健康健身教练': ['健康健身教练'],
+            '健康瑜伽教练': ['健康瑜伽教练'],
+            '健康按摩师': ['健康按摩师'],
+            '健康针灸师': ['健康针灸师'],
+            '健康中医': ['健康中医'],
+            '健康西医': ['健康西医'],
+            '健康全科医生': ['健康全科医生'],
+            '健康专科医生': ['健康专科医生'],
+            '健康专家': ['健康专家'],
+            '健康教授': ['健康教授'],
+            '健康主任': ['健康主任'],
+            '健康院长': ['健康院长'],
+            '健康医师': ['健康医师'],
+            '健康助理医师': ['健康助理医师'],
+            '健康实习医生': ['健康实习医生'],
+            '健康医学生': ['健康医学生'],
+            '健康医学专家': ['健康医学专家'],
+            '健康医疗团队': ['健康医疗团队'],
+            '健康医院管理': ['健康医院管理'],
+            '健康医疗行业': ['健康医疗行业'],
+            '健康健康产业': ['健康健康产业'],
+            '健康大健康': ['健康大健康'],
+            '健康互联网医疗': ['健康互联网医疗'],
+            '健康数字医疗': ['健康数字医疗'],
+            '健康智慧医疗': ['健康智慧医疗'],
+            '健康精准医疗': ['健康精准医疗'],
+            '健康个性化医疗': ['健康个性化医疗'],
+            '健康远程医疗': ['健康远程医疗'],
+            '健康移动医疗': ['健康移动医疗'],
+            '健康可穿戴设备': ['健康可穿戴设备'],
+            '健康健康监测': ['健康健康监测'],
+            '健康健康管理': ['健康健康管理'],
+            '健康健康服务': ['健康健康服务'],
+            '健康健康产品': ['健康健康产品'],
+            '健康健康生活': ['健康健康生活'],
+            '健康健康饮食': ['健康健康饮食'],
+            '健康健康运动': ['健康健康运动'],
+            '健康健康心理': ['健康健康心理'],
+            '健康健康睡眠': ['健康健康睡眠'],
+            '健康健康习惯': ['健康健康习惯'],
+            '健康健康意识': ['健康健康意识'],
+            '健康健康素养': ['健康健康素养'],
+            '健康健康教育': ['健康健康教育'],
+            '健康健康促进': ['健康健康促进'],
+            '健康健康中国': ['健康健康中国']
+        };
+        
+        function extractSymptoms(text) {
+            const symptoms = [];
+            for (const symptom of Object.keys(symptomToDiseaseMap)) {
+                if (text.includes(symptom)) {
+                    symptoms.push(symptom);
+                }
+            }
+            return symptoms;
+        }
+        
+        function analyzeDiseasesFromSymptoms(symptoms) {
+            const diseaseCounts = {};
+            
+            for (const symptom of symptoms) {
+                const diseases = symptomToDiseaseMap[symptom] || [];
+                for (const disease of diseases) {
+                    diseaseCounts[disease] = (diseaseCounts[disease] || 0) + 1;
+                }
+            }
+            
+            const sorted = Object.entries(diseaseCounts)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 5);
+            
+            return sorted.map(([disease, count]) => ({
+                disease,
+                score: count,
+                probability: Math.min(Math.round((count / symptoms.length) * 100), 100)
+            }));
+        }
+        
+        function getConversationContext() {
+            return chatHistory.slice(-MAX_CONTEXT_LENGTH).map(msg => ({
+                role: msg.type === 'user' ? 'user' : 'assistant',
+                content: msg.content
+            }));
+        }
+        
+        function addToHistory(userMsg, botMsg) {
+            chatHistory.push({ type: 'user', content: userMsg, time: Date.now() });
+            if (botMsg) {
+                chatHistory.push({ type: 'bot', content: botMsg, time: Date.now() });
+            }
+            saveHistory();
+        }
+
+        function updateGreeting() {
+            const now = new Date();
+            const hour = now.getHours();
+            let greeting = '';
+            let weather = '☀️';
+            
+            if (hour < 6) { greeting = '夜深了'; }
+            else if (hour < 9) { greeting = '早上好'; }
+            else if (hour < 12) { greeting = '上午好'; }
+            else if (hour < 14) { greeting = '中午好'; }
+            else if (hour < 18) { greeting = '下午好'; }
+            else if (hour < 22) { greeting = '晚上好'; }
+            else { greeting = '夜深了'; }
+            
+            document.getElementById('greeting').innerHTML = `<h2>${greeting}！</h2><p>今天天气${weather}，记得照顾好自己哦～</p>`;
+        }
+
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.style.display = 'none');
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            
+            const mainPages = ['home', 'chat', 'drugs', 'more'];
+            if (mainPages.includes(pageId)) {
+                document.querySelector(`[data-page="${pageId}"]`).classList.add('active');
+            }
+            
+            document.getElementById(pageId).style.display = 'block';
+            
+            if (pageId === 'home') loadArticlesPreview();
+            if (pageId === 'drugs') loadDrugs();
+            if (pageId === 'articles') loadArticles();
+            if (pageId === 'hospitals') loadHospitals();
+            if (pageId === 'history') loadHistory();
+        }
+
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', () => showPage(item.dataset.page));
+        });
+
+        document.getElementById('chatInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendMessage();
+        });
+
+        const AI_CONFIG = {
+            enableAI: false,
+            apiKey: '',
+            apiUrl: 'https://api.openai.com/v1/chat/completions',
+            model: 'gpt-3.5-turbo'
+        };
+
+        const empathyPhrases = [
+            '亲爱的朋友，我能感受到您此刻的困扰...',
+            '听到您这么说，我很为您担心...',
+            '我理解您现在的感受，这确实不容易...',
+            '感谢您愿意和我分享这些，您很勇敢...',
+            '请不要担心，我们一起面对这个问题...',
+            '您不是一个人，我在这里陪伴着您...',
+            '我能感受到您的焦虑和担忧...',
+            '您的健康是最重要的，请一定照顾好自己...',
+            '朋友，我明白这种感觉真的很不好受...',
+            '我在认真倾听您的每一句话...',
+            '您愿意倾诉，说明您有勇气面对，这很棒...',
+            '无论发生什么，我都会在这里支持您...',
+            '我能感受到您的疲惫和辛苦...',
+            '请允许我陪您一起度过这段时光...',
+            '您的感受非常重要，我很在意...',
+            '感谢您的信任，让我有机会陪伴您...',
+            '我知道有时候言语无法完全表达内心的感受，但我在听...',
+            '您不是负担，您值得被关心和爱护...',
+            '这段时间一定很不容易吧...',
+            '您的健康和幸福是我最关心的...'
+        ];
+
+        const encouragementPhrases = [
+            '您已经做得很好了，继续加油！',
+            '相信自己，您比想象中更强大！',
+            '每一步都是进步，不要着急...',
+            '您值得被温柔对待，包括您自己...',
+            '阳光总在风雨后，一切都会好起来的！',
+            '您不是一个人在战斗，我们一起努力！',
+            '小小的改变也能带来大大的不同...',
+            '您的健康是最重要的，请一定照顾好自己...',
+            '坚持下去，胜利就在前方！',
+            '您比昨天的自己更棒了！',
+            '困难只是暂时的，您一定能克服！',
+            '您的努力和坚持一定会有回报的！',
+            '每一次挑战都是成长的机会！',
+            '相信时间的力量，一切都会慢慢变好...',
+            '您已经很努力了，请给自己一些鼓励...',
+            '未来的您会感谢现在坚持的自己！',
+            '您值得拥有更好的生活！',
+            '您的存在本身就是一种美好！',
+            '无论何时，您都可以回头，我一直在...',
+            '您是独一无二的，无人能替代！'
+        ];
+
+        function getRandomEmpathy() {
+            return empathyPhrases[Math.floor(Math.random() * empathyPhrases.length)];
+        }
+
+        function getRandomEncouragement() {
+            return encouragementPhrases[Math.floor(Math.random() * encouragementPhrases.length)];
+        }
+
+        function loadAIConfig() {
+            const saved = localStorage.getItem('aiConfig');
+            if (saved) {
+                const config = JSON.parse(saved);
+                AI_CONFIG.enableAI = config.enableAI || false;
+                AI_CONFIG.apiKey = config.apiKey || '';
+            }
+        }
+
+        function saveAIConfig() {
+            localStorage.setItem('aiConfig', JSON.stringify(AI_CONFIG));
+        }
+
+        async function callExternalAI(message) {
+            if (!AI_CONFIG.enableAI || !AI_CONFIG.apiKey) return null;
+            
+            try {
+                const context = getConversationContext();
+                const messages = [
+                    {
+                        role: 'system',
+                        content: `你是一位充满温暖和关怀的医疗健康助手，名为"安愈手记"。
+
+**核心特质：**
+- **同理心**：能够理解和感受用户的情绪，给予温暖的回应
+- **专业性**：提供科学准确的健康信息和建议
+- **关怀性**：使用温和、鼓励、支持性的语言
+- **连贯性**：记住之前的对话内容，进行深度关联思考
+
+**回答风格：**
+- 开头使用温暖的问候语，如"亲爱的朋友"、"朋友"
+- 结尾使用鼓励性的话语和表情符号
+- 使用自然、口语化的表达，避免生硬的专业术语
+- 根据用户情绪调整语气，保持关怀和支持
+
+**回答结构：**
+1. 情感共鸣：表达理解和关心
+2. 信息解答：提供专业的健康知识和建议
+3. 后续建议：给出下一步行动建议
+4. 鼓励支持：给予积极的鼓励和祝福
+
+**健康问题回答要点：**
+- 可能的原因分析
+- 家庭护理建议
+- 用药指导（务必强调在医生指导下使用）
+- 何时需要就医的提示
+- 预防和生活方式建议
+
+**心理问题回答要点：**
+- 情感支持和理解
+- 积极正面的鼓励
+- 实用的应对策略
+- 专业帮助的建议
+
+**禁忌：**
+- 不做诊断声明
+- 不替代专业医疗建议
+- 不推荐具体药物剂量
+- 不夸大疗效
+- 保持客观中立
+
+请用中文回答，保持温暖、关怀的语气。`
+                    },
+                    ...context,
+                    {
+                        role: 'user',
+                        content: message
+                    }
+                ];
+                
+                const response = await fetch(AI_CONFIG.apiUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${AI_CONFIG.apiKey}`
+                    },
+                    body: JSON.stringify({
+                        model: AI_CONFIG.model,
+                        messages: messages,
+                        max_tokens: 2000,
+                        temperature: 0.85,
+                        presence_penalty: 0.5,
+                        frequency_penalty: 0.3
+                    })
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    return data.choices[0].message.content;
+                }
+            } catch (e) {
+                console.error('AI call failed:', e);
+            }
+            return null;
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('chatInput').value.trim();
+            if (!input) return;
+            
+            addChatMessage(input, 'user');
+            document.getElementById('chatInput').value = '';
+            
+            try {
+                const response = await generateResponse(input);
+                addChatMessage(response, 'bot');
+                addToHistory(input, response);
+            } catch (e) {
+                const errorMsg = '抱歉，系统暂时无法响应，请稍后再试。';
+                addChatMessage(errorMsg, 'bot');
+                addToHistory(input, errorMsg);
+            }
+        }
+
+        function quickSend(symptom) {
+            document.getElementById('chatInput').value = symptom;
+            sendMessage();
+            showPage('chat');
+        }
+
+        function addChatMessage(message, type) {
+            const chatArea = document.getElementById('chatArea');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `chat-message ${type}`;
+            messageDiv.innerHTML = `<div class="chat-bubble">${message.replace(/\n/g, '<br>')}</div>`;
+            chatArea.appendChild(messageDiv);
+            chatArea.scrollTop = chatArea.scrollHeight;
+        }
+
+        async function generateResponse(input) {
+            for (const key of Object.keys(diseaseDatabase)) {
+                if (input.includes(key)) {
+                    return generateDiseaseResponse(diseaseDatabase[key]);
+                }
+            }
+            
+            const inputLower = input.toLowerCase();
+            
+            const context = getConversationContext();
+            const lastMessages = context.slice(-4);
+            const lastUserTopics = lastMessages.filter(m => m.role === 'user').map(m => m.content);
+            
+            const newSymptoms = extractSymptoms(input);
+            let hasNewSymptoms = false;
+            
+            for (const symptom of newSymptoms) {
+                if (!userSymptoms.includes(symptom)) {
+                    userSymptoms.push(symptom);
+                    hasNewSymptoms = true;
+                }
+            }
+            
+            if (userSymptoms.length > 0) {
+                const possibleDiseases = analyzeDiseasesFromSymptoms(userSymptoms);
+                
+                if (possibleDiseases.length > 0) {
+                    const empathy = getRandomEmpathy();
+                    const encouragement = getRandomEncouragement();
+                    let response = '';
+                    
+                    if (hasNewSymptoms) {
+                        response = `${empathy}\n\n`;
+                        response += `根据您描述的症状，我为您做了初步分析：\n\n`;
+                        
+                        if (userSymptoms.length === 1) {
+                            response += `🏥 【当前症状】\n• ${userSymptoms.join('、')}\n\n`;
+                        } else {
+                            response += `📝 【已收集症状】\n${userSymptoms.map((s, i) => `${i + 1}. ${s}`).join('\n')}\n\n`;
+                        }
+                        
+                        response += `🔍 【可能的原因分析】\n`;
+                        possibleDiseases.forEach((item, index) => {
+                            const stars = '⭐'.repeat(Math.ceil(item.probability / 20));
+                            response += `${index + 1}. ${item.disease} ${stars}（匹配度：${item.probability}%）\n`;
+                        });
+                        
+                        response += `\n💡 【给您的建议】\n`;
+                        response += `• 请继续告诉我更多症状，这样我能为您提供更准确的分析\n`;
+                        response += `• 保持良好心态，大多数常见症状通过调整生活习惯都能改善\n`;
+                        response += `• 如果症状持续超过一周或加重，请及时就医检查\n`;
+                        
+                        if (userSymptoms.length < 3) {
+                            response += `\n为了更好地帮助您分析，请问还有其他不舒服的地方吗？您的每一个细节都很重要哦 😊`;
+                        } else {
+                            response += `\n${encouragement} 如果您想进一步了解某种可能性，或者有其他问题，随时告诉我！💪`;
+                        }
+                        
+                        return response;
+                    } else {
+                        response = `${empathy}\n\n`;
+                        response += `根据您目前描述的症状（${userSymptoms.join('、')}），我为您进行了综合分析：\n\n`;
+                        
+                        response += `📊 【可能性评估】\n`;
+                        possibleDiseases.forEach((item, index) => {
+                            const stars = '⭐'.repeat(Math.ceil(item.probability / 20));
+                            response += `${index + 1}. ${item.disease} ${stars}（匹配度：${item.probability}%）\n`;
+                        });
+                        
+                        if (possibleDiseases[0] && diseaseDatabase[possibleDiseases[0].disease]) {
+                            const diseaseInfo = diseaseDatabase[possibleDiseases[0].disease];
+                            response += `\n💡 【针对"${diseaseInfo.name}"的建议】\n`;
+                            response += `• 常见原因：${diseaseInfo.common_causes.slice(0, 3).join('、')}\n`;
+                            response += `• 日常建议：${diseaseInfo.suggestions.slice(0, 3).join('、')}\n`;
+                            if (diseaseInfo.recommended_drugs && diseaseInfo.recommended_drugs.length > 0) {
+                                response += `• 参考用药：${diseaseInfo.recommended_drugs.join('、')}（请务必在医生指导下使用）\n`;
+                            }
+                        }
+                        
+                        response += `\n${encouragement}\n\n`;
+                        response += `请记住，这些只是基于您提供信息的初步分析。如果症状持续或加重，及时就医是最好的选择。您还有其他想补充的吗？�`;
+                        
+                        return response;
+                    }
+                }
+            }
+            
+            const symptomKeywords = {
+                '痛': ['头痛', '牙痛', '胃痛', '关节痛', '背痛', '腹痛', '胸痛'],
+                '发烧': ['发热', '发烧', '体温高'],
+                '咳嗽': ['咳嗽', '咳', '干咳', '咳痰'],
+                '腹泻': ['拉肚子', '腹泻', '拉稀'],
+                '恶心': ['恶心', '想吐', '反胃'],
+                '头晕': ['头晕', '眩晕', '眩晕症'],
+                '失眠': ['睡不着', '失眠', '睡不好'],
+                '焦虑': ['焦虑', '紧张', '不安'],
+                '抑郁': ['抑郁', '不开心', '情绪低落'],
+                '压力': ['压力大', '压力', '工作压力'],
+                '疲劳': ['累', '疲劳', '疲倦'],
+                '过敏': ['过敏', '起疹子', '皮肤痒'],
+                '感冒': ['感冒', '流鼻涕', '鼻塞'],
+                '便秘': ['便秘', '排便困难'],
+                '心悸': ['心慌', '心悸', '心跳快'],
+                '胸闷': ['胸闷', '憋气', '呼吸困难'],
+                '耳鸣': ['耳鸣', '耳朵响'],
+                '视力': ['视力模糊', '眼睛模糊', '看不清']
+            };
+            
+            for (const [keyword, diseases] of Object.entries(symptomKeywords)) {
+                if (inputLower.includes(keyword)) {
+                    const matchedDisease = diseases.find(d => diseaseDatabase[d]);
+                    if (matchedDisease) {
+                        return generateDiseaseResponse(diseaseDatabase[matchedDisease]);
+                    }
+                }
+            }
+            
+            const greetings = ['你好', '您好', 'hi', 'hello', '在吗', '你好啊', '您好呀'];
+            const thanks = ['谢谢', '感谢', '多谢', '太感谢了'];
+            const goodbyes = ['再见', '拜拜', '88', '下次见', '明天见'];
+            const howAreYou = ['你好吗', '你怎么样', '最近好吗'];
+            const continuations = ['然后呢', '还有吗', '还有', '继续', '后来呢', '还有建议吗'];
+            const confirmations = ['好的', '知道了', '明白了', '嗯', '是的', '对'];
+            
+            for (const continuation of continuations) {
+                if (inputLower.includes(continuation) && lastUserTopics.length > 0) {
+                    const lastTopic = lastUserTopics[lastUserTopics.length - 1];
+                    for (const key of Object.keys(diseaseDatabase)) {
+                        if (lastTopic.includes(key)) {
+                            return `${diseaseDatabase[key].name}的问题，除了我刚才提到的建议，还有几点补充：\n\n【补充建议】\n• 保持良好的心态很重要，不要过于焦虑\n• 如果症状持续加重，一定要及时就医\n• 平时多注意预防，培养健康的生活习惯\n• 有什么其他问题，随时问我哦 💪`;
+                        }
+                    }
+                    return '好的，除了之前的建议，我再给您一些通用的健康提示：\n\n【日常保健】\n• 保持规律作息，每天保证7-8小时睡眠\n• 均衡饮食，多吃蔬菜水果\n• 适度运动，每周至少150分钟\n• 保持心情愉快，学会减压\n\n还有其他问题吗？😊';
+                }
+            }
+            
+            for (const confirmation of confirmations) {
+                if (inputLower === confirmation || inputLower.includes(confirmation)) {
+                    if (lastUserTopics.length > 0) {
+                        return '很高兴能帮到您！请问还有其他健康问题需要咨询吗？我随时在这里为您提供帮助 😊';
+                    }
+                }
+            }
+            
+            for (const greeting of greetings) {
+                if (inputLower.includes(greeting)) {
+                    const conversationCount = chatHistory.filter(m => m.type === 'user').length;
+                    if (conversationCount > 0) {
+                        return '您好！我们又见面了 😊 请问您还有什么健康问题需要帮助吗？';
+                    }
+                    return '您好！我是安愈手记，您身边温暖的健康守护者。请问您有什么健康问题吗？我可以帮您解答常见症状、心理问题等。💝';
+                }
+            }
+            
+            for (const how of howAreYou) {
+                if (inputLower.includes(how)) {
+                    return '谢谢你的关心！我很好，随时准备为您提供健康咨询服务。请问您有什么健康问题需要帮助吗？😊';
+                }
+            }
+            
+            for (const thank of thanks) {
+                if (input.includes(thank)) {
+                    return '不客气！能够帮助您是我最大的荣幸。祝您健康每一天！🌟';
+                }
+            }
+            
+            for (const goodbye of goodbyes) {
+                if (inputLower.includes(goodbye)) {
+                    const conversationCount = chatHistory.filter(m => m.type === 'user').length;
+                    if (conversationCount > 2) {
+                        return '再见！很高兴今天能陪伴您。希望我的建议对您有所帮助，记得照顾好自己的身体哦！有任何问题，随时回来找我 💝';
+                    }
+                    return '再见！感谢您的信任，我会一直在这里等您。祝您健康快乐！💝';
+                }
+            }
+            
+            const healthKeywords = ['健康', '养生', '保健', '预防', '锻炼', '运动', '饮食', '营养'];
+            for (const keyword of healthKeywords) {
+                if (inputLower.includes(keyword)) {
+                    return `亲爱的朋友，关于${keyword}的问题，这是一个很重要的话题！\n\n为了给您更有针对性的建议，您可以告诉我更多信息：\n• 您想了解哪方面的健康知识？\n• 有没有特别关注的健康问题？\n• 您的年龄和性别是？\n\n我会根据您的情况提供专业的建议 📚`;
+                }
+            }
+            
+            if (inputLower.includes('怎么办') || inputLower.includes('怎么处理') || inputLower.includes('如何')) {
+                return `亲爱的朋友，看到您有困惑，我很愿意帮助您！\n\n为了给您更准确的建议，能否请您告诉我更多细节：\n• 具体是什么样的症状或问题？\n• 持续多久了？\n• 有没有其他伴随症状？\n\n请不要担心，我们一起面对！💪`;
+            }
+            
+            if (inputLower.includes('推荐') || inputLower.includes('什么药') || inputLower.includes('用药')) {
+                return `亲爱的朋友，关于用药问题，我理解您的关心！\n\n为了安全起见，我不能直接推荐具体药物，但可以为您提供一些建议：\n• 请务必在医生或药师指导下用药\n• 用药前仔细阅读说明书\n• 注意药物的禁忌和不良反应\n• 如果症状持续，请及时就医\n\n如果您有具体的症状，我可以为您提供健康建议哦！💊`;
+            }
+            
+            if (inputLower.includes('有用吗') || inputLower.includes('真的吗') || inputLower.includes('真的吗')) {
+                return `亲爱的朋友，请放心！这些都是基于专业医学知识的建议 😊\n\n不过我想提醒您：\n• 如果症状没有改善或加重，请务必就医\n• 每个人的情况不同，具体方案可能需要调整\n• 保持积极的心态对康复很重要\n\n还有其他问题吗？💪`;
+            }
+            
+            if (inputLower.includes('重新开始') || inputLower.includes('从头开始') || inputLower.includes('新的问题') || inputLower.includes('重置')) {
+                userSymptoms = [];
+                return `好的！已为您重置症状记录。请问您有什么健康问题需要咨询吗？😊`;
+            }
+            
+            if (inputLower.includes('清除') || inputLower.includes('清空') || inputLower.includes('删除记录')) {
+                userSymptoms = [];
+                chatHistory = [];
+                localStorage.removeItem('chatHistory');
+                return `已为您清除所有对话记录和症状信息。我们重新开始吧！请问您有什么健康问题需要咨询吗？😊`;
+            }
+            
+            // 尝试调用外部AI
+            if (AI_CONFIG.enableAI && AI_CONFIG.apiKey) {
+                const aiResponse = await callExternalAI(input);
+                if (aiResponse) {
+                    return aiResponse;
+                }
+            }
+            
+            const suggestions = [
+                '描述具体症状，如"头痛怎么办"',
+                '聊聊心理话题，如"最近很焦虑"',
+                '询问健康知识，如"如何预防感冒"',
+                '了解附近医院信息',
+                '查看药品信息',
+                '进行心理自测'
+            ];
+            
+            return `亲爱的朋友，感谢您的信任！\n\n我注意到您提到了"${input}"。为了更好地帮助您，您可以尝试以下方式：\n\n${suggestions.map((s, i) => `${i + 1}. ${s}`).join('\n')}\n\n请告诉我更多信息，我会尽力帮助您 🤗`;
+        }
+
+        function generateDiseaseResponse(disease) {
+            const empathy = getRandomEmpathy();
+            const encouragement = getRandomEncouragement();
+            
+            let response = `${empathy}\n\n`;
+            response += `关于您提到的${disease.name}问题，我为您整理了一些信息：\n\n`;
+            
+            response += `💡 【${disease.name}】\n${disease.description}\n\n`;
+            
+            response += `🔍 【可能的原因】\n${disease.common_causes.map((c, i) => `${i + 1}. ${c}`).join('\n')}\n\n`;
+            
+            response += `✨ 【日常建议】\n${disease.suggestions.map((s, i) => `${i + 1}. ${s}`).join('\n')}\n\n`;
+            
+            response += `🌿 【生活小贴士】\n${disease.lifestyle_tips.map((t, i) => `${i + 1}. ${t}`).join('\n')}\n\n`;
+            
+            if (disease.recommended_drugs.length > 0) {
+                response += `💊 【参考用药】\n${disease.recommended_drugs.join('、')}\n\n⚠️ （药物使用请务必咨询医生或药师，避免过敏风险）\n\n`;
+            }
+            
+            if (disease.is_mental) {
+                response += `⏰ 【何时寻求专业帮助】\n${disease.when_to_see_doctor.map((w, i) => `${i + 1}. ${w}`).join('\n')}\n\n`;
+                
+                if (disease.warm_message) {
+                    response += `💝 【暖心寄语】\n${disease.warm_message}\n\n`;
+                }
+                
+                response += `📞 24小时心理援助热线：400-161-9995\n\n`;
+                response += `${encouragement}\n\n`;
+                response += `您愿意分享这些，真的很勇敢。如果您需要，我可以一直在这里听您倾诉。还有什么想聊的吗？😊`;
+            } else {
+                response += `🚑 【何时需要就医】\n${disease.when_to_see_doctor.map((w, i) => `${i + 1}. ${w}`).join('\n')}\n\n`;
+                response += `${encouragement}\n\n`;
+                response += `请一定照顾好自己，身体是一切的基础。如果症状持续或加重，记得及时就医哦！有其他问题随时问我 💪`;
+            }
+            
+            return response;
+        }
+
+        function loadDrugs() {
+            const search = document.getElementById('drugSearch').value.toLowerCase();
+            const filtered = drugList.filter(d => d.name.toLowerCase().includes(search) || d.category.toLowerCase().includes(search));
+            const list = document.getElementById('drugList');
+            list.innerHTML = filtered.map(d => `
+                <div class="drug-item">
+                    <div class="drug-name">${d.name} - ${d.category}</div>
+                    <div class="drug-desc">${d.description}</div>
+                    <div style="font-size:12px;color:#666;margin-top:8px;">💊 用法：${d.usage}</div>
+                    <div style="font-size:12px;color:#999;margin-top:4px;">⚠️ 注意：${d.precautions}</div>
+                </div>
+            `).join('');
+        }
+
+        document.getElementById('drugSearch').addEventListener('input', loadDrugs);
+
+        function loadHospitals() {
+            const list = document.getElementById('hospitalList');
+            const nearbyHospitals = getNearbyHospitals();
+            
+            let header = '';
+            if (userLocation) {
+                header = `<div style="background: #e8f5e9; padding: 10px; border-radius: 8px; margin-bottom: 10px; text-align: center;">📍 已获取位置，医院按距离排序</div>`;
+            } else {
+                header = `<button class="btn btn-primary" onclick="requestLocationPermission()" style="margin-bottom: 10px;">📍 获取位置权限，推荐附近医院</button>`;
+            }
+            
+            list.innerHTML = header + nearbyHospitals.map((h, index) => `
+                <div class="hospital-item" style="${index === 0 && userLocation ? 'border: 2px solid #11998e;' : ''}">
+                    ${index === 0 && userLocation ? '<div style="background: #11998e; color: white; padding: 4px 8px; border-radius: 4px; font-size: 12px; display: inline-block; margin-bottom: 8px;">最近</div>' : ''}
+                    <div class="hospital-name">${h.name} (${h.type})</div>
+                    <div class="hospital-info">📍 ${h.address}</div>
+                    <div class="hospital-info">📞 ${h.phone}</div>
+                    <div class="hospital-info">⭐ ${h.rating}分 | 📏 ${h.distance}</div>
+                    <div class="hospital-info" style="font-size:12px;color:#11998e;">特色：${h.features}</div>
+                    <button class="btn btn-small" style="margin-top:8px;width:100%;background:#f0f0f0;" onclick="window.open('tel:${h.phone}')">📞 拨打电话</button>
+                </div>
+            `).join('');
+        }
+
+        function loadArticlesPreview() {
+            const list = document.getElementById('articles-preview');
+            list.innerHTML = articleList.slice(0, 3).map(a => `
+                <div class="article-item" onclick="showArticleDetail('${a.title}')">
+                    <div class="article-title">${a.title}</div>
+                    <div class="article-preview">${a.preview}</div>
+                </div>
+            `).join('');
+        }
+
+        function loadArticles() {
+            const search = document.getElementById('articleSearch').value.toLowerCase();
+            const filtered = articleList.filter(a => a.title.toLowerCase().includes(search) || a.category.toLowerCase().includes(search));
+            const list = document.getElementById('articleList');
+            list.innerHTML = filtered.map(a => `
+                <div class="article-item" onclick="showArticleDetail('${a.title}')">
+                    <div class="article-title">${a.title}</div>
+                    <div style="font-size:12px;color:#11998e;margin-top:4px;">${a.category}</div>
+                    <div class="article-preview">${a.preview}</div>
+                </div>
+            `).join('');
+        }
+
+        document.getElementById('articleSearch').addEventListener('input', loadArticles);
+
+        function showArticleDetail(title) {
+            const article = articleList.find(a => a.title === title);
+            document.getElementById('articleContent').innerHTML = article.content;
+            showPage('article-detail');
+        }
+
+        function showQuiz(type) {
+            quizType = type;
+            quizAnswers = [];
+            const quiz = type === 'anxiety' ? anxietyQuiz : depressionQuiz;
+            document.getElementById('quizTitle').innerHTML = type === 'anxiety' ? '😰 焦虑自评量表 (GAD-7)' : '😔 抑郁自评量表 (PHQ-9)';
+            document.getElementById('quizQuestions').innerHTML = quiz.map((q, i) => `
+                <div class="quiz-item">
+                    <p>${i + 1}. ${q.question}</p>
+                    <div class="quiz-options">
+                        ${q.options.map((opt, j) => `<div class="quiz-option" onclick="selectQuizAnswer(${i}, ${j})">${opt}</div>`).join('')}
+                    </div>
+                </div>
+            `).join('');
+            showPage('quiz');
+        }
+
+        function selectQuizAnswer(qIndex, aIndex) {
+            quizAnswers[qIndex] = aIndex;
+            document.querySelectorAll('.quiz-options')[qIndex].querySelectorAll('.quiz-option').forEach((opt, i) => {
+                opt.classList.toggle('selected', i === aIndex);
+            });
+        }
+
+        function calculateQuiz() {
+            const score = quizAnswers.reduce((sum, a) => sum + a, 0);
+            let result = '';
+            let advice = '';
+            
+            if (quizType === 'anxiety') {
+                if (score <= 4) { result = '正常'; advice = '您的焦虑水平在正常范围内。继续保持良好的生活习惯！'; }
+                else if (score <= 9) { result = '轻度焦虑'; advice = '您可能有轻度焦虑。建议多与朋友交流，适当运动，学会放松。'; }
+                else if (score <= 14) { result = '中度焦虑'; advice = '您可能有中度焦虑。建议寻求朋友或家人的支持，必要时咨询专业心理咨询师。'; }
+                else { result = '重度焦虑'; advice = '您可能有重度焦虑。强烈建议尽快寻求专业心理咨询师或医生的帮助。'; }
+            } else {
+                if (score <= 4) { result = '正常'; advice = '您的情绪状态良好。继续保持积极的生活态度！'; }
+                else if (score <= 9) { result = '轻度抑郁'; advice = '您可能有轻度抑郁情绪。建议多参加社交活动，做一些让自己开心的事情。'; }
+                else if (score <= 14) { result = '中度抑郁'; advice = '您可能有中度抑郁。建议寻求家人朋友的支持，并考虑咨询专业人士。'; }
+                else if (score <= 19) { result = '中重度抑郁'; advice = '您可能有中重度抑郁。请务必寻求专业心理咨询师或医生的帮助。'; }
+                else { result = '重度抑郁'; advice = '您可能有重度抑郁。请立即寻求专业医疗帮助，您并不孤单。'; }
+            }
+            
+            document.getElementById('resultScore').innerHTML = `${score}分`;
+            document.getElementById('resultTitle').innerHTML = `测试结果：${result}`;
+            document.getElementById('resultDesc').innerHTML = advice;
+            document.getElementById('resultAdvice').innerHTML = `<div class="card-title">💡 建议</div><p style="font-size:14px;color:#555;">${advice}</p><p style="font-size:13px;color:#999;margin-top:10px;">如需专业帮助，可拨打24小时心理援助热线：400-161-9995</p>`;
+            showPage('quiz-result');
+        }
+
+        function saveHistory() {
+            const historyToSave = chatHistory.slice(-20);
+            if (historyToSave.length > 0) {
+                localStorage.setItem('chatHistory', JSON.stringify(historyToSave));
+            }
+        }
+
+        function loadHistory() {
+            const saved = localStorage.getItem('chatHistory');
+            if (saved) {
+                chatHistory = JSON.parse(saved);
+            }
+            
+            const history = JSON.parse(localStorage.getItem('chatHistory') || '[]');
+            const list = document.getElementById('historyList');
+            const empty = document.getElementById('historyEmpty');
+            
+            if (history.length === 0) {
+                list.style.display = 'none';
+                empty.style.display = 'block';
+            } else {
+                list.style.display = 'flex';
+                empty.style.display = 'none';
+                list.innerHTML = history.map((h, i) => `
+                    <div class="history-item">
+                        <div class="history-time">${new Date(h.time).toLocaleString()}</div>
+                        <div class="history-content">${h.type === 'user' ? '👤 ' : '🤖 '}${h.content.slice(0, 50)}${h.content.length > 50 ? '...' : ''}</div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function submitFeedback() {
+            const name = document.getElementById('feedbackName').value;
+            const phone = document.getElementById('feedbackPhone').value;
+            const content = document.getElementById('feedbackContent').value;
+            
+            if (!content.trim()) {
+                alert('请输入反馈内容');
+                return;
+            }
+            
+            alert('感谢您的反馈！我们会认真对待每一条建议。');
+            document.getElementById('feedbackForm').reset();
+        }
+
+        document.getElementById('symptoms').querySelectorAll('.symptom-item').forEach(item => {
+            item.addEventListener('click', () => quickSend(item.dataset.symptom));
+        });
+
+        function toggleAI() {
+            const aiEnable = document.getElementById('aiEnable');
+            const apiKey = document.getElementById('apiKey');
+            if (apiKey) {
+                apiKey.disabled = !aiEnable.checked;
+            }
+        }
+
+        loadAIConfig();
+        const aiEnable = document.getElementById('aiEnable');
+        const apiKey = document.getElementById('apiKey');
+        if (aiEnable && apiKey) {
+            aiEnable.checked = AI_CONFIG.enableAI;
+            apiKey.value = AI_CONFIG.apiKey;
+            apiKey.disabled = !AI_CONFIG.enableAI;
+        }
+
+        updateGreeting();
+        loadArticlesPreview();
+        loadDrugs();
+    </script>
+</body>
+</html>
